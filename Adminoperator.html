@@ -1117,6 +1117,37 @@
             padding: 10px 12px !important;
         }
 
+        .admin-profit-summary-card {
+            background: linear-gradient(135deg, #052e22, #064e3b) !important;
+            color: #d1fae5 !important;
+            border: 1.5px solid #10b981 !important;
+            border-radius: 12px !important;
+            padding: 10px 12px !important;
+        }
+
+        .admin-order-controls-box {
+            margin-top: 8px;
+            padding: 8px 9px;
+            border-radius: 8px;
+            background: rgba(11, 17, 26, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .admin-order-select,
+        .admin-order-desc-input {
+            width: 100%;
+            padding: 6px 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: #131c28;
+            color: #ffffff;
+            font-size: 0.72rem;
+            outline: none;
+        }
+
         .auto-reply-title {
             font-weight: 800;
             color: #34d399;
@@ -2575,6 +2606,35 @@
     </div>
 
     <script>
+        function formatIndianTime12h(ts) {
+            return new Date(ts || Date.now()).toLocaleTimeString('en-IN', {
+                timeZone: 'Asia/Kolkata',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            }).toUpperCase();
+        }
+
+        function formatIndianDateTime12h(ts) {
+            return new Date(ts || Date.now()).toLocaleString('en-IN', {
+                timeZone: 'Asia/Kolkata',
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            }).toUpperCase();
+        }
+
+        function formatIndianDateShort(ts) {
+            return new Date(ts || Date.now()).toLocaleDateString('en-IN', {
+                timeZone: 'Asia/Kolkata',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
         const firebaseConfig = {
             apiKey: "AIzaSyAZ-znvqufe3kTB_sPxQUiOdmbjXm00D8c",
             authDomain: "customerchat-88407.firebaseapp.com",
@@ -2798,10 +2858,9 @@
             if (diffMin < 60) return `last seen ${diffMin} ${diffMin === 1 ? 'minute' : 'minutes'} ago`;
             const diffHours = Math.floor(diffMin / 60);
             if (diffHours < 24) return `last seen ${diffHours} ${diffHours === 1 ? 'hour' : 'hours'} ago`;
-            const d = new Date(Number(lastActive));
-            const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            const dateStr = d.toLocaleDateString([], { month: 'short', day: 'numeric' });
-            return `last seen ${dateStr} at ${timeStr}`;
+            const timeStr = formatIndianTime12h(Number(lastActive));
+            const dateStr = formatIndianDateShort(Number(lastActive));
+            return `last seen ${dateStr} at ${timeStr} IST`;
         }
 
         function renderUserPresenceHeader(user, userId) {
@@ -3101,7 +3160,7 @@
             }
 
             adminExecutiveReports.forEach((rep) => {
-                const timeStr = rep.timestamp ? new Date(rep.timestamp).toLocaleString() : 'Unknown time';
+                const timeStr = rep.timestamp ? `${formatIndianDateTime12h(rep.timestamp)} IST` : 'Unknown time';
                 const reporterId = rep.userId || 'Unknown Device';
                 const reporterIp = rep.userIp ? ` · IP: ${rep.userIp}` : '';
                 const reasonLabel = rep.reason ? ` · ${rep.reason}` : '';
@@ -3704,7 +3763,7 @@
                 if (!post.id || seenIds.has(post.id)) return;
                 seenIds.add(post.id);
 
-                const timeStr = new Date(post.timestamp || post.createdAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const timeStr = `${formatIndianTime12h(post.timestamp || post.createdAt || Date.now())} IST`;
                 const viewsTotal = (typeof post.viewsCount === 'number' ? post.viewsCount : 1000) + Object.keys(post.userViews || {}).length;
                 const photos = extractPostPhotos(post);
                 const videoUrl = extractPostVideo(post);
@@ -3765,12 +3824,7 @@
                 const item = document.createElement('div');
                 item.className = 'channel-post-item';
 
-                const timeLabel = new Date(post.timestamp || post.createdAt || Date.now()).toLocaleString([], {
-                    month: 'short',
-                    day: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit'
-                });
+                const timeLabel = `${formatIndianDateTime12h(post.timestamp || post.createdAt || Date.now())} IST`;
                 const viewsTotal = (typeof post.viewsCount === 'number' ? post.viewsCount : 1000) + Object.keys(post.userViews || {}).length;
                 const photos = extractPostPhotos(post);
                 const videoUrl = extractPostVideo(post);
@@ -4292,7 +4346,7 @@
                 userItem.className = `user-item ${selectedUserId === userId ? 'active' : ''}`;
                 userItem.dataset.userId = userId;
                 
-                const lastActive = user.lastActive ? new Date(user.lastActive).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '';
+                const lastActive = user.lastActive ? `${formatIndianTime12h(user.lastActive)} IST` : '';
                 const unreadCount = user.unreadCount || 0;
                 const displayName = getUserDisplayName(user, userId);
                 const subtitle = getUserSubtitle(user, userId);
@@ -4328,7 +4382,7 @@
             if (!user) return;
 
             const contentEl = document.getElementById('userDetailsContent');
-            const lastActiveStr = user.lastActive ? new Date(user.lastActive).toLocaleString() : 'Never';
+            const lastActiveStr = user.lastActive ? `${formatIndianDateTime12h(user.lastActive)} IST` : 'Never';
             const displayName = getUserDisplayName(user, userId);
             const subtitle = getUserSubtitle(user, userId);
             const deviceToken = user.deviceId || userId;
@@ -4514,30 +4568,180 @@
             const profitNum = parseFloat(msg.requestedProfitAmount || 0);
             const profile = currentUser?.investorProfile || {};
 
+            const existingForms = (userMessages[selectedUserId] || []).filter(m => m.type === 'dedicated_payment_form');
+            const nextOrderNum = existingForms.length + 1;
+            const isFirstOrd = nextOrderNum === 1;
+
             try {
                 await database.ref(`chats/${selectedUserId}/messages`).push({
                     sender: 'admin',
                     senderProfile: DIRECT_PROFILE_NAME,
                     type: 'dedicated_payment_form',
                     content: `Dedicated Payment Form — Payable Amount: ₹${amountNum}`,
+                    orderNumber: nextOrderNum,
+                    isFirstOrder: isFirstOrd,
+                    planId: msg.planId || '',
+                    planTitle: msg.planTitle || '',
                     payableAmount: amountNum,
                     expectedProfit: profitNum,
-                    planTitle: msg.planTitle || '',
                     upiId: msg.upiId || profile.upiId || '',
+                    userQrCode: msg.userQrCode || profile.userQrCode || '',
+                    adminUpiId: '',
+                    qrCodeUrl: isFirstOrd ? (adminQrCodeUrl || '') : '',
                     investorName: msg.investorName || profile.name || 'Investor',
-                    qrCodeUrl: adminQrCodeUrl || '',
+                    phone: msg.phone || profile.phone || '',
+                    orderStatus: 'Verifying',
+                    statusDescription: '',
                     proofSubmitted: false,
                     proofScreenshot: null,
                     proofFilename: null,
+                    utrCode: '',
                     submittedAt: null,
                     timestamp: Date.now(),
                     read: true,
                     clientRead: false
                 });
-                alert(`Payment collection form (₹${amountNum}) sent to user chat!`);
+                alert(`Investment Order #${nextOrderNum} payment form (₹${amountNum}) sent to user chat!`);
             } catch (err) {
                 console.error('Error sending payment form:', err);
                 alert('Failed to send payment collection form.');
+            }
+        }
+
+        // ADMIN UPDATES INVESTMENT ORDER STATUS (Verifying, Processing, Confirmed, Declined) + DESCRIPTION
+        // When Investment Order Status is set to Confirmed, creates Profit Return Order on both sides (Processing)
+        async function updateInvestmentOrderStatus(msgId) {
+            if (!selectedUserId || !msgId) return;
+            const statusSelect = document.getElementById(`inv_status_sel_${msgId}`);
+            const descInput = document.getElementById(`inv_status_desc_${msgId}`);
+            const newStatus = (statusSelect?.value || 'Verifying').trim();
+            const statusDesc = (descInput?.value || '').trim();
+
+            try {
+                const msgRef = database.ref(`chats/${selectedUserId}/messages/${msgId}`);
+                const snap = await msgRef.once('value');
+                const orderMsg = snap.val();
+                if (!orderMsg) return;
+
+                await msgRef.update({
+                    orderStatus: newStatus,
+                    statusDescription: statusDesc,
+                    statusUpdatedAt: Date.now()
+                });
+
+                // Sync investment_requests if linked
+                const reqSnap = await database.ref('investment_requests').orderByChild('userId').equalTo(selectedUserId).once('value');
+                if (reqSnap.exists()) {
+                    const updates = {};
+                    reqSnap.forEach((child) => {
+                        const rVal = child.val();
+                        if (rVal && (rVal.chatMessageId === msgId || Number(rVal.investAmount) === Number(orderMsg.payableAmount))) {
+                            updates[`investment_requests/${child.key}/status`] = newStatus;
+                            updates[`investment_requests/${child.key}/orderStatus`] = newStatus;
+                            updates[`investment_requests/${child.key}/statusDescription`] = statusDesc;
+                        }
+                    });
+                    if (Object.keys(updates).length > 0) {
+                        await database.ref().update(updates);
+                    }
+                }
+
+                // Auto-create Profit Return Order on both sides once Investment Order is Confirmed
+                if (newStatus === 'Confirmed' && !orderMsg.profitReturnCreated) {
+                    const now = Date.now();
+                    const profitAmt = parseFloat(orderMsg.expectedProfit || 0);
+                    const invAmt = parseFloat(orderMsg.payableAmount || 0);
+                    const profitOrderPayload = {
+                        sender: 'admin',
+                        senderProfile: DIRECT_PROFILE_NAME,
+                        type: 'profit_return_order',
+                        content: `Profit Return Order — +₹${profitAmt} (Processing)`,
+                        sourceOrderId: msgId,
+                        planId: orderMsg.planId || '',
+                        planTitle: orderMsg.planTitle || '',
+                        investorName: orderMsg.investorName || 'Investor',
+                        upiId: orderMsg.upiId || '',
+                        userQrCode: orderMsg.userQrCode || '',
+                        phone: orderMsg.phone || '',
+                        investAmount: invAmt,
+                        profitAmount: profitAmt,
+                        profitStatus: 'Processing',
+                        orderStatus: 'Processing',
+                        statusDescription: '',
+                        timestamp: now,
+                        read: true,
+                        clientRead: false
+                    };
+
+                    const newProfitRef = await database.ref(`chats/${selectedUserId}/messages`).push(profitOrderPayload);
+                    await database.ref('profit_return_orders').push({
+                        ...profitOrderPayload,
+                        userId: selectedUserId,
+                        chatMessageId: newProfitRef.key
+                    });
+                    await msgRef.update({ profitReturnCreated: true, profitReturnOrderId: newProfitRef.key });
+                }
+
+                alert(`Investment Order status updated to "${newStatus}".`);
+            } catch (err) {
+                console.error('Error updating investment order status:', err);
+                alert('Failed to update investment order status.');
+            }
+        }
+
+        // ADMIN UPDATES DEDICATED ORDER QR CODE / UPI ID PER ORDER
+        async function updateOrderPaymentDetails(msgId) {
+            if (!selectedUserId || !msgId) return;
+            const qrInput = document.getElementById(`order_qr_inp_${msgId}`);
+            const upiInput = document.getElementById(`order_upi_inp_${msgId}`);
+            const qrVal = (qrInput?.value || '').trim();
+            const upiVal = (upiInput?.value || '').trim();
+
+            try {
+                await database.ref(`chats/${selectedUserId}/messages/${msgId}`).update({
+                    qrCodeUrl: qrVal,
+                    adminUpiId: upiVal,
+                    paymentDetailsUpdatedAt: Date.now()
+                });
+                alert('Order QR Code & UPI ID updated for both Admin and User.');
+            } catch (err) {
+                console.error('Error updating order QR/UPI:', err);
+                alert('Failed to update order QR / UPI ID.');
+            }
+        }
+
+        // ADMIN UPDATES PROFIT RETURN ORDER STATUS (Processing, Success, Failed) + DESCRIPTION
+        async function updateProfitReturnOrderStatus(msgId) {
+            if (!selectedUserId || !msgId) return;
+            const statusSelect = document.getElementById(`profit_status_sel_${msgId}`);
+            const descInput = document.getElementById(`profit_status_desc_${msgId}`);
+            const newProfitStatus = (statusSelect?.value || 'Processing').trim();
+            const statusDesc = (descInput?.value || '').trim();
+
+            try {
+                const msgRef = database.ref(`chats/${selectedUserId}/messages/${msgId}`);
+                await msgRef.update({
+                    profitStatus: newProfitStatus,
+                    orderStatus: newProfitStatus,
+                    statusDescription: statusDesc,
+                    statusUpdatedAt: Date.now()
+                });
+
+                const prSnap = await database.ref('profit_return_orders').orderByChild('chatMessageId').equalTo(msgId).once('value');
+                if (prSnap.exists()) {
+                    const updates = {};
+                    prSnap.forEach((child) => {
+                        updates[`profit_return_orders/${child.key}/profitStatus`] = newProfitStatus;
+                        updates[`profit_return_orders/${child.key}/orderStatus`] = newProfitStatus;
+                        updates[`profit_return_orders/${child.key}/statusDescription`] = statusDesc;
+                    });
+                    await database.ref().update(updates);
+                }
+
+                alert(`Profit Return Order status updated to "${newProfitStatus}".`);
+            } catch (err) {
+                console.error('Error updating profit return order:', err);
+                alert('Failed to update profit return order.');
             }
         }
 
@@ -4555,7 +4759,9 @@
                             ? '📋 Investor Registration Form'
                             : (pinnedMsg.type === 'dedicated_payment_form'
                                 ? `💳 Payment Form (₹${pinnedMsg.payableAmount || 0})`
-                                : pinnedMsg.content)));
+                                : (pinnedMsg.type === 'profit_return_order'
+                                    ? `💸 Profit Return Order (+₹${pinnedMsg.profitAmount || 0})`
+                                    : pinnedMsg.content))));
                 pinnedMessageContainer.innerHTML = `
                     <div style="color: var(--warning); margin-right: 4px;">
                         <i class="fas fa-thumbtack"></i>
@@ -4587,14 +4793,14 @@
             messages.sort((a, b) => a.timestamp - b.timestamp);
             const groupedMessages = {};
             messages.forEach(msg => {
-                const date = new Date(msg.timestamp).toLocaleDateString();
+                const date = formatIndianDateShort(msg.timestamp);
                 if (!groupedMessages[date]) groupedMessages[date] = [];
                 groupedMessages[date].push(msg);
             });
             
             Object.entries(groupedMessages).forEach(([date, dateMessages]) => {
                 const dateDiv = document.createElement('div');
-                dateDiv.textContent = date;
+                dateDiv.textContent = `${date} (IST)`;
                 dateDiv.style.cssText = `text-align: center; color: #cbd5e1; font-size: 0.65rem; margin: 6px 0; padding: 2px 8px; background: rgba(23, 33, 43, 0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; align-self: center;`;
                 messagesContainer.appendChild(dateDiv);
                 
@@ -4617,7 +4823,7 @@
                     swipeIcon.innerHTML = '<i class="fas fa-reply"></i>';
 
                     const messageDiv = document.createElement('div');
-                    const time = new Date(msg.timestamp).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+                    const time = `${formatIndianTime12h(msg.timestamp)} IST`;
                     const msgPhotos = extractPostPhotos(msg);
                     const msgVideo = extractPostVideo(msg);
                     const isImage = msg.type === 'image' || msgPhotos.length > 0;
@@ -4679,6 +4885,12 @@
                         `;
                     } else if (msg.type === 'registration_form') {
                         const fd = msg.formData || {};
+                        const qrImgHtml = fd.userQrCode
+                            ? `<div style="margin-top:6px;">
+                                 <div style="font-size:0.7rem;color:#e9d5ff;font-weight:700;">Investor QR Code:</div>
+                                 <img src="${fd.userQrCode}" class="message-image" style="max-height:140px;background:#fff;padding:3px;" alt="Investor QR" onclick="openTelegramPhotoGallery(['${fd.userQrCode}'], 0)">
+                               </div>`
+                            : '';
                         const detailsHtml = msg.submitted
                             ? `<div style="font-size:0.75rem;line-height:1.45;margin-top:6px;">
                                 <div><b>Name:</b> ${fd.name || '-'}</div>
@@ -4688,6 +4900,7 @@
                                 <div><b>Amount:</b> ₹${fd.amount || 0}</div>
                                 <div><b>UPI ID:</b> ${fd.upiId || '-'}</div>
                                 <div><b>Phone:</b> ${fd.phone || '-'}</div>
+                                ${qrImgHtml}
                                 <div style="color:#86efac;font-weight:700;margin-top:4px;">✓ Submitted &amp; Locked</div>
                                </div>`
                             : `<div style="font-size:0.75rem;color:#e9d5ff;margin-top:4px;">⏳ Awaiting user registration submission</div>`;
@@ -4695,24 +4908,73 @@
                         messageDiv.className = `message-content-wrapper message admin-form-summary-card`;
                         messageDiv.innerHTML = `
                             ${deletedTagHtml}
+                            ${innerReplyHtml}
                             <div style="font-weight:800;font-size:0.74rem;color:#f5d0fe;"><i class="fas fa-clipboard-list"></i> INVESTOR REGISTRATION FORM</div>
                             ${detailsHtml}
                             <div class="message-time" style="color:#e9d5ff;">${time} ${tickHtml}</div>
+                            ${reactionsHtml}
                             ${actionsHtml}
                         `;
                     } else if (msg.type === 'dedicated_payment_form') {
+                        const curStatus = msg.orderStatus || 'Verifying';
                         const proofHtml = msg.proofSubmitted
-                            ? `<div style="margin-top:6px;font-size:0.75rem;color:#86efac;font-weight:700;">✓ Proof Attached &amp; Form Locked (${msg.proofFilename || 'Screenshot'})</div>
+                            ? `<div style="margin-top:6px;font-size:0.75rem;color:#86efac;font-weight:700;">✓ Proof Attached (${msg.proofFilename || 'Screenshot'})${msg.utrCode ? ` · UTR: ${msg.utrCode}` : ''}</div>
                                ${msg.proofScreenshot ? `<img src="${msg.proofScreenshot}" class="message-image" alt="Payment Proof" onclick="openTelegramPhotoGallery(['${msg.proofScreenshot}'], 0)">` : ''}`
-                            : `<div style="margin-top:6px;font-size:0.75rem;color:#fde68a;">⏳ Awaiting user proof screenshot</div>`;
+                            : `<div style="margin-top:6px;font-size:0.75rem;color:#fde68a;">⏳ Awaiting user proof screenshot &amp; UTR</div>`;
+
+                        const orderQrDisplay = msg.qrCodeUrl
+                            ? `<img src="${msg.qrCodeUrl}" class="message-image" style="max-height:130px;background:#fff;padding:3px;" alt="Order QR" onclick="openTelegramPhotoGallery(['${msg.qrCodeUrl}'], 0)">`
+                            : '';
 
                         messageDiv.className = `message-content-wrapper message admin-payment-summary-card`;
                         messageDiv.innerHTML = `
                             ${deletedTagHtml}
-                            <div style="font-weight:800;font-size:0.74rem;color:#7dd3fc;"><i class="fas fa-credit-card"></i> DEDICATED PAYMENT FORM — ₹${msg.payableAmount || 0}</div>
-                            <div style="font-size:0.74rem;margin-top:4px;">Investor: <b>${msg.investorName || '-'}</b> · UPI: <b>${msg.upiId || '-'}</b></div>
+                            ${innerReplyHtml}
+                            <div style="font-weight:800;font-size:0.74rem;color:#7dd3fc;"><i class="fas fa-credit-card"></i> INVESTMENT ORDER #${msg.orderNumber || 1} — ₹${msg.payableAmount || 0}</div>
+                            <div style="font-size:0.74rem;margin-top:4px;">Investor: <b>${msg.investorName || '-'}</b> · User UPI: <b>${msg.upiId || '-'}</b></div>
+                            ${orderQrDisplay}
                             ${proofHtml}
+                            <div class="admin-order-controls-box">
+                                <div style="font-size:0.68rem;font-weight:700;color:#7dd3fc;">Order QR Code / UPI ID (Per Order):</div>
+                                <input type="text" class="admin-order-desc-input" id="order_qr_inp_${msg.id}" value="${escapeQuotes(msg.qrCodeUrl || '')}" placeholder="Order QR Code URL">
+                                <input type="text" class="admin-order-desc-input" id="order_upi_inp_${msg.id}" value="${escapeQuotes(msg.adminUpiId || '')}" placeholder="Order Payment UPI ID">
+                                <button type="button" class="code-act-btn btn-primary" onclick="updateOrderPaymentDetails('${msg.id}')"><i class="fas fa-qrcode"></i> Save Order QR &amp; UPI</button>
+                            </div>
+                            <div class="admin-order-controls-box">
+                                <div style="font-size:0.68rem;font-weight:700;color:#fde68a;">Investment Order Status &amp; Description:</div>
+                                <select class="admin-order-select" id="inv_status_sel_${msg.id}">
+                                    <option value="Verifying" ${curStatus === 'Verifying' ? 'selected' : ''}>Verifying</option>
+                                    <option value="Processing" ${curStatus === 'Processing' ? 'selected' : ''}>Processing</option>
+                                    <option value="Confirmed" ${curStatus === 'Confirmed' ? 'selected' : ''}>Confirmed</option>
+                                    <option value="Declined" ${curStatus === 'Declined' ? 'selected' : ''}>Declined</option>
+                                </select>
+                                <input type="text" class="admin-order-desc-input" id="inv_status_desc_${msg.id}" value="${escapeQuotes(msg.statusDescription || '')}" placeholder="Description of status (e.g., Success/Failed reason)">
+                                <button type="button" class="code-act-btn btn-success" onclick="updateInvestmentOrderStatus('${msg.id}')"><i class="fas fa-check"></i> Update Order Status</button>
+                            </div>
                             <div class="message-time" style="color:#bae6fd;">${time} ${tickHtml}</div>
+                            ${reactionsHtml}
+                            ${actionsHtml}
+                        `;
+                    } else if (msg.type === 'profit_return_order') {
+                        const curProfitStatus = msg.profitStatus || msg.orderStatus || 'Processing';
+                        messageDiv.className = `message-content-wrapper message admin-profit-summary-card`;
+                        messageDiv.innerHTML = `
+                            ${deletedTagHtml}
+                            ${innerReplyHtml}
+                            <div style="font-weight:800;font-size:0.74rem;color:#6ee7b7;"><i class="fas fa-hand-holding-usd"></i> PROFIT RETURN ORDER (+₹${msg.profitAmount || 0})</div>
+                            <div style="font-size:0.74rem;margin-top:4px;">Invested: <b>₹${msg.investAmount || 0}</b> · Profit: <b>+₹${msg.profitAmount || 0}</b> · UPI: <b>${msg.upiId || '-'}</b></div>
+                            <div class="admin-order-controls-box">
+                                <div style="font-size:0.68rem;font-weight:700;color:#6ee7b7;">Profit Return Status &amp; Description:</div>
+                                <select class="admin-order-select" id="profit_status_sel_${msg.id}">
+                                    <option value="Processing" ${curProfitStatus === 'Processing' ? 'selected' : ''}>Processing</option>
+                                    <option value="Success" ${curProfitStatus === 'Success' ? 'selected' : ''}>Success</option>
+                                    <option value="Failed" ${curProfitStatus === 'Failed' ? 'selected' : ''}>Failed</option>
+                                </select>
+                                <input type="text" class="admin-order-desc-input" id="profit_status_desc_${msg.id}" value="${escapeQuotes(msg.statusDescription || '')}" placeholder="Description of status (e.g., Payout Success / Failed)">
+                                <button type="button" class="code-act-btn btn-success" onclick="updateProfitReturnOrderStatus('${msg.id}')"><i class="fas fa-sync"></i> Update Profit Status</button>
+                            </div>
+                            <div class="message-time" style="color:#a7f3d0;">${time} ${tickHtml}</div>
+                            ${reactionsHtml}
                             ${actionsHtml}
                         `;
                     } else if (msg.type === 'command') {
@@ -4889,6 +5151,7 @@
             if (msg.type === 'auto-reply') return '🤖 Auto-Reply System';
             if (msg.type === 'registration_form') return '📋 Registration Form';
             if (msg.type === 'dedicated_payment_form') return `💳 Payment Form (₹${msg.payableAmount || 0})`;
+            if (msg.type === 'profit_return_order') return `💸 Profit Return Order (+₹${msg.profitAmount || 0})`;
             return msg.content || '';
         }
 
@@ -5382,6 +5645,9 @@
             handleAdminReact,
             sendPaymentRequest,
             sendPaymentFormForRequestById,
+            updateInvestmentOrderStatus,
+            updateOrderPaymentDetails,
+            updateProfitReturnOrderStatus,
             startEditChannelPost,
             deleteChannelPost,
             togglePinChannelPost,
