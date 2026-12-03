@@ -1671,6 +1671,83 @@
   box-shadow: 0 10px 28px rgba(14, 165, 233, 0.25) !important;
 }
 
+/* PROFIT RETURN ORDER CARD */
+.profit-return-card {
+  max-width: 95% !important;
+  width: 100%;
+  align-self: stretch !important;
+  background: linear-gradient(145deg, #052e22 0%, #064e3b 55%, #022c22 100%) !important;
+  border: 1.5px solid #10b981 !important;
+  border-radius: 18px !important;
+  padding: 14px !important;
+  color: #f8fafc !important;
+  box-shadow: 0 10px 28px rgba(16, 185, 129, 0.26) !important;
+}
+
+/* ORDER STATUS PILLS & DESCRIPTION BOX */
+.order-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.status-verifying {
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  color: #fcd34d;
+}
+
+.status-processing {
+  background: rgba(59, 130, 246, 0.2);
+  border: 1px solid rgba(59, 130, 246, 0.55);
+  color: #93c5fd;
+}
+
+.status-confirmed,
+.status-success {
+  background: rgba(16, 185, 129, 0.22);
+  border: 1px solid rgba(52, 211, 153, 0.6);
+  color: #6ee7b7;
+}
+
+.status-declined,
+.status-failed {
+  background: rgba(239, 68, 68, 0.22);
+  border: 1px solid rgba(248, 113, 113, 0.6);
+  color: #fca5a5;
+}
+
+.status-desc-box {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  font-size: 11.5px;
+  color: #e2e8f0;
+  line-height: 1.4;
+}
+
+.upi-copy-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  padding: 8px 11px;
+  border-radius: 10px;
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: #e0f2fe;
+}
+
 .dedicated-amount-pill {
   background: rgba(251, 191, 36, 0.15);
   border: 1px solid rgba(251, 191, 36, 0.5);
@@ -2350,6 +2427,75 @@
   color: #ffffff;
 }
 
+/* Telegram Multi-Image Attachment Preview Strip (Up to 5 images, max 5MB each) */
+.tg-image-attach-preview-bar {
+  position: absolute;
+  bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+  left: 8px;
+  right: 8px;
+  background: rgba(23, 33, 43, 0.98);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(100, 181, 246, 0.32);
+  border-radius: 16px;
+  padding: 10px 12px;
+  z-index: 49;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+
+.tg-image-attach-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #93c5fd;
+}
+
+.tg-image-attach-thumbs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.tg-image-attach-thumb-item {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+  background: #0f172a;
+}
+
+.tg-image-attach-thumb-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.tg-image-attach-remove-btn {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(15, 23, 42, 0.85);
+  color: #f87171;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
 /* Emoji Keyboard Styles */
 .emoji-keyboard {
   position: absolute;
@@ -2808,26 +2954,19 @@
     <div class="modal-content">
         <div class="modal-header">
             <h2 class="modal-title">Submit Payment Proof</h2>
-            <p class="modal-subtitle">Upload screenshot or enter UTR for verification</p>
+            <p class="modal-subtitle">Both screenshot and 12-digit UTR code are required</p>
             <button class="modal-close-btn" id="closeSubmitProofModal"><i class="fas fa-times"></i></button>
         </div>
-        <div style="margin-bottom: 14px; text-align: left;">
-            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:var(--text);">Proof Type</label>
-            <select id="proofType" style="width:100%; padding:12px 14px; border:2px solid var(--border); border-radius:10px; font-size:14px; background:#f9fafb;">
-                <option value="screenshot">Upload Screenshot</option>
-                <option value="utr">Input UTR Code</option>
-            </select>
-        </div>
-        <div id="utrInputGroup" style="margin-bottom: 14px; text-align: left;" class="hidden">
-            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:var(--text);">UTR Reference Number</label>
+        <div id="utrInputGroup" style="margin-bottom: 14px; text-align: left;">
+            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:var(--text);">UTR Reference Number (12 Digits) *</label>
             <input type="text" id="proofUtr" placeholder="Enter exactly 12-digit UTR Code" maxlength="12" style="width:100%; padding:12px 14px; border:2px solid var(--border); border-radius:10px; font-size:14px; background:#f9fafb;">
         </div>
         <div id="screenshotInputGroup" style="margin-bottom: 14px; text-align: left;">
-            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:var(--text);">Select Image</label>
+            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:var(--text);">Select Payment Screenshot *</label>
             <input type="file" id="proofScreenshot" accept="image/*" style="width:100%; padding:12px 14px; border:2px solid var(--border); border-radius:10px; font-size:14px; background:#f9fafb;">
         </div>
         <button id="sendProofBtn" style="width:100%; background:linear-gradient(90deg, var(--secondary), var(--primary)); color:white; padding:14px; border:none; border-radius:12px; font-size:15px; font-weight:600; cursor:pointer; margin-top:12px; display:flex; align-items:center; justify-content:center; gap:8px;">
-            <i class="fas fa-paper-plane"></i> Send Proof to BTC-mines
+            <i class="fas fa-paper-plane"></i> Send Both Proofs to BTC-mines
         </button>
     </div>
 </div>
@@ -2990,8 +3129,26 @@
     
     <div class="chat" id="chatContainer"></div>
 
+    <!-- HIDDEN MULTI-IMAGE PICKER (UP TO 5 IMAGES OF 5MB EACH) -->
+    <input type="file" id="tgDirectImageInput" accept="image/*" multiple class="hidden">
+
+    <!-- TELEGRAM MULTI-IMAGE ATTACHMENT PREVIEW STRIP -->
+    <div class="tg-image-attach-preview-bar hidden" id="tgImageAttachPreviewBar">
+      <div class="tg-image-attach-header">
+        <span id="tgImageAttachCountLabel"><i class="fas fa-images"></i> 0 / 5 Images Ready (Max 5MB each)</span>
+        <button type="button" onclick="clearPendingChatImages()" style="background:none;border:none;color:#f87171;font-size:11.5px;font-weight:700;cursor:pointer;">Clear All</button>
+      </div>
+      <div class="tg-image-attach-thumbs" id="tgImageAttachThumbs"></div>
+    </div>
+
     <!-- TELEGRAM QUICK ATTACHMENT POPOVER -->
     <div class="tg-attach-popover hidden" id="tgAttachPopover">
+      <button type="button" class="tg-attach-item" id="tgQuickGalleryAttachBtn">
+        <div class="tg-attach-circle" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);">
+          <i class="fas fa-images"></i>
+        </div>
+        <span>Photos (Max 5)</span>
+      </button>
       <button type="button" class="tg-attach-item" id="tgQuickPlansAttachBtn">
         <div class="tg-attach-circle" style="background:linear-gradient(135deg,#f59e0b,#ea580c);">
           <i class="fas fa-coins"></i>
@@ -3030,7 +3187,7 @@
           <textarea class="message-input" id="messageInput" rows="1" placeholder="Message BTC-mines"></textarea>
         </div>
 
-        <button type="button" class="tg-pill-icon-btn" id="tgAttachBtn" title="Investment Plans & Options">
+        <button type="button" class="tg-pill-icon-btn" id="tgAttachBtn" title="Attach Photos, Investment Plans & Options">
           <i class="fas fa-paperclip"></i>
         </button>
       </div>
@@ -3043,6 +3200,26 @@
 </div>
 
 <script>
+// INDIAN STANDARD TIME (IST) 12-HOUR FORMATTER
+function formatIndianTime12h(ts) {
+  return new Date(ts || Date.now()).toLocaleTimeString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true
+  }).toUpperCase();
+}
+
+function formatIndianDateLong(ts) {
+  return new Date(ts || Date.now()).toLocaleDateString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+}
+
 // MAIN DIRECT PROFILE (Synced with Admin Panel)
 const MAIN_PROFILE = {
   id: 'btc_mines_direct',
@@ -3050,11 +3227,19 @@ const MAIN_PROFILE = {
   avatar: 'https://media.baamboozle.com/uploads/images/1338290/1ba6973c-bb20-4948-9dfb-ddbdfd0ee74b.gif'
 };
 
-// DYNAMIC ADMIN-MANAGED INVESTMENT PLANS & QR CODE (Loaded live from Firebase RTDB)
+// DYNAMIC ADMIN-MANAGED INVESTMENT PLANS & DEFAULT QR CODE (Loaded live from Firebase RTDB)
 let DYNAMIC_INVESTMENT_PLANS = [];
 let ADMIN_MANAGED_QR_URL = '';
-let userHighestInvestedAmount = 0;
+let userCompletedPlanAmounts = new Set();
+let userCompletedPlanIds = new Set();
+let hasIncompleteInvestmentOrder = false;
+let incompleteOrderReasonText = '';
 let investmentPlanModalMode = 'form'; // 'form' (select for registration input) | 'reinvest' (send invest request to admin)
+
+// DIRECT CHAT IMAGE ATTACHMENTS STATE (Up to 5 images of 5MB each)
+let pendingChatImageAttachments = [];
+const MAX_DIRECT_CHAT_IMAGES = 5;
+const MAX_DIRECT_IMAGE_BYTES = 5 * 1024 * 1024;
 
 const REGISTRATION_FORM_MSG_ID = 'new_user_registration_form';
 const MAX_PHOTOS_PER_POST = 100;
@@ -3341,9 +3526,6 @@ const closeSettingsModal = document.getElementById('closeSettingsModal');
 
 const submitProofModal = document.getElementById('submitProofModal');
 const closeSubmitProofModal = document.getElementById('closeSubmitProofModal');
-const proofType = document.getElementById('proofType');
-const utrInputGroup = document.getElementById('utrInputGroup');
-const screenshotInputGroup = document.getElementById('screenshotInputGroup');
 const sendProofBtn = document.getElementById('sendProofBtn');
 
 // Chat UI Elements
@@ -3357,8 +3539,13 @@ const emojiBtn = document.getElementById('emojiBtn');
 const emojiBtnIcon = document.getElementById('emojiBtnIcon');
 const tgAttachBtn = document.getElementById('tgAttachBtn');
 const tgAttachPopover = document.getElementById('tgAttachPopover');
+const tgQuickGalleryAttachBtn = document.getElementById('tgQuickGalleryAttachBtn');
 const tgQuickPlansAttachBtn = document.getElementById('tgQuickPlansAttachBtn');
 const tgQuickReportAttachBtn = document.getElementById('tgQuickReportAttachBtn');
+const tgDirectImageInput = document.getElementById('tgDirectImageInput');
+const tgImageAttachPreviewBar = document.getElementById('tgImageAttachPreviewBar');
+const tgImageAttachCountLabel = document.getElementById('tgImageAttachCountLabel');
+const tgImageAttachThumbs = document.getElementById('tgImageAttachThumbs');
 const emojiKeyboard = document.getElementById('emojiKeyboard');
 const emojiGrid = document.getElementById('emojiGrid');
 const backBtn = document.getElementById('backBtn');
@@ -3415,7 +3602,7 @@ const settingDeviceId = document.getElementById('settingDeviceId');
 const settingUserIp = document.getElementById('settingUserIp');
 
 // ==========================================
-// DYNAMIC INVESTMENT PLANS & QR CODE LISTENER (FROM ADMIN RTDB)
+// DYNAMIC INVESTMENT PLANS & ORDER QR / UPI LISTENER (FROM ADMIN RTDB)
 // ==========================================
 function extractQrUrlFromRtdbSnapshot(val) {
   if (!val) return '';
@@ -3435,22 +3622,40 @@ function extractQrUrlFromRtdbSnapshot(val) {
   return '';
 }
 
-function getEffectiveQrCodeUrl(msgQrUrl) {
-  if (ADMIN_MANAGED_QR_URL && ADMIN_MANAGED_QR_URL.trim()) return ADMIN_MANAGED_QR_URL.trim();
+// Each dedicated Payment Form can have its own QRcode/UPI id set by Admin; only the 1st order defaults to ADMIN_MANAGED_QR_URL
+function getEffectiveQrCodeUrl(msgQrUrl, useDefaultFallback = true) {
   if (msgQrUrl && String(msgQrUrl).trim()) return String(msgQrUrl).trim();
+  if (useDefaultFallback && ADMIN_MANAGED_QR_URL && ADMIN_MANAGED_QR_URL.trim()) return ADMIN_MANAGED_QR_URL.trim();
   return '';
 }
 
 function syncAllRenderedQrImages() {
-  const qrUrl = getEffectiveQrCodeUrl('');
-  if (!qrUrl) return;
-  document.querySelectorAll('.dynamic-rtdb-qr-img').forEach((imgEl) => {
-    imgEl.src = qrUrl;
+  const defaultQrUrl = getEffectiveQrCodeUrl('', true);
+  if (!defaultQrUrl) return;
+  document.querySelectorAll('.dynamic-rtdb-qr-img[data-use-default="true"]').forEach((imgEl) => {
+    imgEl.src = defaultQrUrl;
     imgEl.style.display = 'block';
-    imgEl.onclick = () => openClientPhotoGallery([qrUrl], 0);
+    imgEl.onclick = () => openClientPhotoGallery([defaultQrUrl], 0);
   });
-  document.querySelectorAll('.dynamic-rtdb-qr-dl-btn').forEach((btnEl) => {
-    btnEl.onclick = () => downloadQR(qrUrl);
+  document.querySelectorAll('.dynamic-rtdb-qr-dl-btn[data-use-default="true"]').forEach((btnEl) => {
+    btnEl.onclick = () => downloadQR(defaultQrUrl);
+  });
+}
+
+function copyUpiIdText(upiStr) {
+  const clean = String(upiStr || '').trim();
+  if (!clean) return showMessage('warning', 'No UPI ID', 'UPI ID is not available to copy.');
+  playSound('click');
+  navigator.clipboard.writeText(clean).then(() => {
+    showMessage('success', 'UPI ID Copied', `Copied: ${clean}`);
+  }).catch(() => {
+    const temp = document.createElement('textarea');
+    temp.value = clean;
+    document.body.appendChild(temp);
+    temp.select();
+    document.execCommand('copy');
+    document.body.removeChild(temp);
+    showMessage('success', 'UPI ID Copied', `Copied: ${clean}`);
   });
 }
 
@@ -3479,73 +3684,110 @@ function listenToAdminQrCode() {
   });
 }
 
-function recomputeUserHighestInvestedAmount() {
-  let highest = 0;
+// Evaluate Investment & Profit Return order statuses:
+// - Users cannot request another investment until existing investment & profit return orders are finalized
+//   (Investment Order Status: Confirmed or Declined; Profit Return Order Status: Success or Failed)
+// - If an investment is Declined or Profit Return is Failed, user CAN do that same plan again in the future
+function recomputeUserOrderState() {
+  const completedAmts = new Set();
+  const completedIds = new Set();
+  let hasActiveOrder = false;
+  let activeReason = '';
 
-  // Check messages in current chat (submitted registration form, dedicated payment forms, investment requests)
-  (latestMessagesList || []).forEach((m) => {
+  const messages = latestMessagesList || [];
+  const regMsg = messages.find(m => m && m.type === 'registration_form');
+  if (regMsg && !regMsg.submitted) {
+    hasActiveOrder = true;
+    activeReason = 'Please complete and submit your Investor Registration Form first.';
+  }
+
+  messages.forEach((m) => {
     if (!m) return;
-    if (m.type === 'registration_form' && m.submitted && m.formData) {
-      const amt = parseFloat(m.formData.amount || 0);
-      if (!isNaN(amt) && amt > highest) highest = amt;
+
+    if (m.type === 'investment_request') {
+      const reqSt = String(m.orderStatus || m.status || 'Verifying').toLowerCase();
+      if (reqSt !== 'confirmed' && reqSt !== 'declined' && reqSt !== 'cancelled' && reqSt !== 'rejected') {
+        hasActiveOrder = true;
+        if (!activeReason) {
+          activeReason = `Your investment request of ₹${Number(m.requestedInvestAmount || 0).toLocaleString('en-IN')} is currently "${m.orderStatus || 'Verifying'}". Complete it before starting a new investment.`;
+        }
+      }
     }
+
     if (m.type === 'dedicated_payment_form') {
       const amt = parseFloat(m.payableAmount || 0);
-      if (!isNaN(amt) && amt > highest) highest = amt;
+      const pid = String(m.planId || '');
+      const ordSt = String(m.orderStatus || (m.proofSubmitted ? 'Verifying' : 'Verifying')).toLowerCase();
+
+      if (ordSt === 'confirmed') {
+        if (!isNaN(amt) && amt > 0) completedAmts.add(amt);
+        if (pid) completedIds.add(pid);
+      } else if (ordSt === 'declined' || ordSt === 'failed') {
+        // Declined/Failed investment does NOT lock the plan; user can re-attempt the same plan in future
+      } else {
+        // Verifying or Processing (or awaiting proof) -> incomplete investment order
+        hasActiveOrder = true;
+        if (!activeReason) {
+          activeReason = `Your Investment Order (₹${Number(amt).toLocaleString('en-IN')}) is currently "${m.orderStatus || 'Verifying'}". Please wait until it is finalized.`;
+        }
+      }
     }
-    if (m.type === 'investment_request') {
-      const amt = parseFloat(m.requestedInvestAmount || 0);
-      if (!isNaN(amt) && amt > highest) highest = amt;
+
+    if (m.type === 'profit_return_order') {
+      const prSt = String(m.profitStatus || m.orderStatus || 'Processing').toLowerCase();
+      const amt = parseFloat(m.investAmount || 0);
+      const pid = String(m.planId || '');
+
+      if (prSt === 'success') {
+        if (!isNaN(amt) && amt > 0) completedAmts.add(amt);
+        if (pid) completedIds.add(pid);
+      } else if (prSt === 'failed') {
+        // If profit return failed, remove from completed lock so user can retry that plan if desired
+        if (!isNaN(amt) && amt > 0) completedAmts.delete(amt);
+        if (pid) completedIds.delete(pid);
+      } else {
+        // Processing -> incomplete profit return order
+        hasActiveOrder = true;
+        if (!activeReason) {
+          activeReason = `Your Profit Return Order (+₹${Number(m.profitAmount || 0).toLocaleString('en-IN')}) is currently "${m.profitStatus || 'Processing'}". Please wait until it finishes.`;
+        }
+      }
     }
   });
 
-  if (highest > userHighestInvestedAmount) {
-    userHighestInvestedAmount = highest;
-  }
+  userCompletedPlanAmounts = completedAmts;
+  userCompletedPlanIds = completedIds;
+  hasIncompleteInvestmentOrder = hasActiveOrder;
+  incompleteOrderReasonText = activeReason;
+
   if (amountOptionsModal && amountOptionsModal.classList.contains('active')) {
     populateAmountOptionsModal();
   }
 }
 
 function listenToUserInvestmentHistory() {
-  database.ref(`users/${currentUserKey}/investorProfile`).on('value', (snap) => {
-    const prof = snap.val();
-    if (prof) {
-      const amt = parseFloat(prof.amount || 0);
-      if (!isNaN(amt) && amt > userHighestInvestedAmount) {
-        userHighestInvestedAmount = amt;
-        if (amountOptionsModal && amountOptionsModal.classList.contains('active')) {
-          populateAmountOptionsModal();
-        }
-      }
-    }
-  });
-
-  database.ref(`users/${currentUserKey}/highestInvestedAmount`).on('value', (snap) => {
-    const val = parseFloat(snap.val() || 0);
-    if (!isNaN(val) && val > userHighestInvestedAmount) {
-      userHighestInvestedAmount = val;
-      if (amountOptionsModal && amountOptionsModal.classList.contains('active')) {
-        populateAmountOptionsModal();
-      }
-    }
-  });
-
   database.ref('investment_requests').orderByChild('userId').equalTo(currentUserKey).on('value', (snap) => {
     const val = snap.val();
-    let maxReq = 0;
+    let pendingFound = false;
     if (val && typeof val === 'object') {
       Object.values(val).forEach((item) => {
-        if (!item || item.status === 'rejected' || item.status === 'cancelled') return;
-        const amt = parseFloat(item.investAmount || 0);
-        if (!isNaN(amt) && amt > maxReq) maxReq = amt;
+        if (!item) return;
+        const st = String(item.orderStatus || item.status || 'Verifying').toLowerCase();
+        if (st !== 'confirmed' && st !== 'declined' && st !== 'success' && st !== 'failed' && st !== 'cancelled' && st !== 'rejected') {
+          pendingFound = true;
+        }
       });
     }
-    if (maxReq > userHighestInvestedAmount) {
-      userHighestInvestedAmount = maxReq;
-      if (amountOptionsModal && amountOptionsModal.classList.contains('active')) {
-        populateAmountOptionsModal();
+    if (pendingFound) {
+      hasIncompleteInvestmentOrder = true;
+      if (!incompleteOrderReasonText) {
+        incompleteOrderReasonText = 'You already have an incomplete investment order in progress. Please wait until it is finalized.';
       }
+    } else {
+      recomputeUserOrderState();
+    }
+    if (amountOptionsModal && amountOptionsModal.classList.contains('active')) {
+      populateAmountOptionsModal();
     }
   });
 }
@@ -3724,12 +3966,50 @@ if (submitReportExecBtn) {
 }
 
 // ==========================================
-// TELEGRAM INPUT BAR BEHAVIOR (AUTO-RESIZE, SEND / QUICK-PLANS TOGGLE)
+// TELEGRAM INPUT BAR BEHAVIOR & DIRECT IMAGE ATTACHMENTS (UP TO 5 IMAGES OF 5MB)
 // ==========================================
+function renderPendingChatImagesBar() {
+  if (!tgImageAttachPreviewBar || !tgImageAttachThumbs || !tgImageAttachCountLabel) return;
+  if (pendingChatImageAttachments.length === 0) {
+    tgImageAttachPreviewBar.classList.add('hidden');
+    tgImageAttachThumbs.innerHTML = '';
+    updateTelegramComposerActionState();
+    return;
+  }
+
+  tgImageAttachPreviewBar.classList.remove('hidden');
+  tgImageAttachCountLabel.innerHTML = `<i class="fas fa-images"></i> ${pendingChatImageAttachments.length} / ${MAX_DIRECT_CHAT_IMAGES} Images Ready (Max 5MB each)`;
+  tgImageAttachThumbs.innerHTML = '';
+
+  pendingChatImageAttachments.forEach((imgObj, idx) => {
+    const item = document.createElement('div');
+    item.className = 'tg-image-attach-thumb-item';
+    item.innerHTML = `
+      <img src="${imgObj.base64}" alt="${imgObj.name}">
+      <button type="button" class="tg-image-attach-remove-btn" title="Remove" onclick="removePendingChatImage(${idx})"><i class="fas fa-times"></i></button>
+    `;
+    tgImageAttachThumbs.appendChild(item);
+  });
+
+  updateTelegramComposerActionState();
+}
+
+function removePendingChatImage(idx) {
+  playSound('click');
+  pendingChatImageAttachments.splice(idx, 1);
+  renderPendingChatImagesBar();
+}
+
+function clearPendingChatImages() {
+  pendingChatImageAttachments = [];
+  if (tgDirectImageInput) tgDirectImageInput.value = '';
+  renderPendingChatImagesBar();
+}
+
 function updateTelegramComposerActionState() {
   if (!messageInput || !sendBtn || !sendBtnIcon) return;
-  const hasText = messageInput.value.trim().length > 0;
-  if (hasText) {
+  const hasContent = messageInput.value.trim().length > 0 || pendingChatImageAttachments.length > 0;
+  if (hasContent) {
     sendBtn.classList.add('has-text');
     sendBtn.title = 'Send Message';
     sendBtnIcon.className = 'fas fa-paper-plane';
@@ -3755,6 +4035,57 @@ if (tgAttachBtn) {
     emojiKeyboard.classList.add('hidden');
     if (emojiBtnIcon) emojiBtnIcon.className = 'far fa-smile';
     if (tgAttachPopover) tgAttachPopover.classList.toggle('hidden');
+  });
+}
+
+if (tgQuickGalleryAttachBtn && tgDirectImageInput) {
+  tgQuickGalleryAttachBtn.addEventListener('click', () => {
+    tgAttachPopover.classList.add('hidden');
+    if (isAccountBlocked || isAccountSuspended || accountRestrictions.restrictImage) {
+      return showMessage('error', 'Restricted', 'You are restricted from sending images.');
+    }
+    if (pendingChatImageAttachments.length >= MAX_DIRECT_CHAT_IMAGES) {
+      return showMessage('warning', 'Limit Reached', `Maximum ${MAX_DIRECT_CHAT_IMAGES} images can be sent at once.`);
+    }
+    tgDirectImageInput.value = '';
+    tgDirectImageInput.click();
+  });
+
+  tgDirectImageInput.addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+
+    const remainingSlots = MAX_DIRECT_CHAT_IMAGES - pendingChatImageAttachments.length;
+    if (files.length > remainingSlots) {
+      showMessage('warning', 'Max 5 Images', `Only ${remainingSlots} more image(s) allowed (up to 5 images at once).`);
+    }
+
+    const selected = files.slice(0, remainingSlots);
+    for (const file of selected) {
+      if (!file.type.startsWith('image/')) {
+        showMessage('error', 'Invalid File', `${file.name} is not a valid image.`);
+        continue;
+      }
+      if (file.size > MAX_DIRECT_IMAGE_BYTES) {
+        showMessage('error', 'File Too Large', `${file.name} exceeds the 5MB limit.`);
+        continue;
+      }
+      const base64 = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(file);
+      });
+      if (base64) {
+        pendingChatImageAttachments.push({ name: file.name, base64 });
+      }
+    }
+
+    renderPendingChatImagesBar();
+    if (pendingChatImageAttachments.length > 0) {
+      playSound('click');
+      messageInput.focus();
+    }
   });
 }
 
@@ -4264,7 +4595,7 @@ function buildChannelPostCardElement(post, animateCard) {
   recordChannelPostView(post);
   const reactionsMap = getNormalizedChannelPostReactions(post);
   const viewsTotal = getChannelPostViewsCount(post);
-  const timeStr = new Date(post.timestamp || post.createdAt || Date.now()).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  const timeStr = formatIndianTime12h(post.timestamp || post.createdAt || Date.now());
   const editedTag = post.edited ? `<span style="font-size:10px;opacity:0.75;margin-right:4px;">edited</span>` : '';
 
   const card = document.createElement('div');
@@ -4332,7 +4663,7 @@ function buildChannelPostCardElement(post, animateCard) {
     <div class="tg-channel-post-footer">
       ${editedTag}
       <span class="tg-channel-views"><i class="far fa-eye"></i> ${viewsTotal}</span>
-      <span>${timeStr}</span>
+      <span>${timeStr} IST</span>
     </div>
     ${reactionsRowHtml}
     ${buttonsHtml}
@@ -4566,8 +4897,13 @@ function updateUnreadBadgeUI(count) {
 async function sendInvestmentPlanRequestToAdmin(tier) {
   if (isAccountBlocked) return showMessage('error', 'Blocked', 'Your account has been blocked.');
   if (isAccountSuspended) return showMessage('warning', 'Suspended', 'Your account is suspended.');
-  if (userHighestInvestedAmount > 0 && tier.invest <= userHighestInvestedAmount) {
-    return showMessage('warning', 'Plan Unavailable', `Please select a plan higher than ₹${userHighestInvestedAmount.toLocaleString('en-IN')}.`);
+  if (hasIncompleteInvestmentOrder) {
+    return showMessage('warning', 'Order In Progress', incompleteOrderReasonText || 'Please complete your existing investment order first.');
+  }
+
+  const isPlanCompleted = (tier.id && userCompletedPlanIds.has(String(tier.id))) || userCompletedPlanAmounts.has(tier.invest);
+  if (isPlanCompleted) {
+    return showMessage('warning', 'Plan Completed', `₹${tier.invest.toLocaleString('en-IN')} plan is already completed. Select another plan.`);
   }
 
   try {
@@ -4578,7 +4914,7 @@ async function sendInvestmentPlanRequestToAdmin(tier) {
     const planTitleLabel = tier.title ? ` (${tier.title})` : '';
     const requestSummary = `💰 New Investment Request${planTitleLabel}\n• Invest Amount: ₹${tier.invest.toLocaleString('en-IN')}\n• Expected Profit: +₹${tier.profit.toLocaleString('en-IN')}`;
 
-    await database.ref(`chats/${currentUserKey}/messages`).push({
+    const chatMsgRef = await database.ref(`chats/${currentUserKey}/messages`).push({
       sender: 'user',
       type: 'investment_request',
       content: requestSummary,
@@ -4588,7 +4924,10 @@ async function sendInvestmentPlanRequestToAdmin(tier) {
       requestedProfitAmount: tier.profit,
       investorName: profile.name || '',
       upiId: profile.upiId || '',
+      userQrCode: profile.userQrCode || '',
       phone: profile.phone || '',
+      orderStatus: 'Verifying',
+      statusDescription: '',
       timestamp: now,
       read: false
     });
@@ -4596,24 +4935,22 @@ async function sendInvestmentPlanRequestToAdmin(tier) {
     await database.ref(`investment_requests`).push({
       userId: currentUserKey,
       userIp: userIpAddress,
+      chatMessageId: chatMsgRef.key,
       investorName: profile.name || 'Investor',
       upiId: profile.upiId || '',
+      userQrCode: profile.userQrCode || '',
       phone: profile.phone || '',
       planId: tier.id || '',
       planTitle: tier.title || '',
       investAmount: tier.invest,
       profitAmount: tier.profit,
-      status: 'pending',
+      status: 'Verifying',
+      orderStatus: 'Verifying',
+      statusDescription: '',
       timestamp: now
     });
 
-    if (tier.invest > userHighestInvestedAmount) {
-      userHighestInvestedAmount = tier.invest;
-      await database.ref(`users/${currentUserKey}`).update({
-        highestInvestedAmount: userHighestInvestedAmount
-      }).catch(() => {});
-    }
-
+    hasIncompleteInvestmentOrder = true;
     playSound('textSent');
     showMessage('success', 'Request Sent', `Investment request for ₹${tier.invest.toLocaleString('en-IN')} sent to ${MAIN_PROFILE.name}!`);
   } catch (err) {
@@ -4650,14 +4987,15 @@ function populateAmountOptionsModal() {
   amountOptionsGrid.style.gridTemplateColumns = 'repeat(2, 1fr)';
 
   plans.forEach((tier, idx) => {
-    const isPlanDisabled = userHighestInvestedAmount > 0 && tier.invest <= userHighestInvestedAmount;
+    const isPlanCompleted = (tier.id && userCompletedPlanIds.has(String(tier.id))) || userCompletedPlanAmounts.has(tier.invest);
+    const isPlanDisabled = isPlanCompleted;
     const card = document.createElement('button');
     card.type = 'button';
     card.className = `amount-tier-card${isPlanDisabled ? ' disabled-plan' : ''}`;
     card.disabled = isPlanDisabled;
     card.id = `amount-tier-${tier.id || idx + 1}`;
     const titleHtml = tier.title ? `<span class="amount-tier-plan-name">${tier.title}</span>` : '';
-    const lockedTagHtml = isPlanDisabled ? `<span class="amount-tier-locked-tag"><i class="fas fa-lock"></i> Completed / Locked</span>` : '';
+    const lockedTagHtml = isPlanDisabled ? `<span class="amount-tier-locked-tag"><i class="fas fa-check-circle"></i> Completed</span>` : '';
     card.innerHTML = `
       ${titleHtml}
       <span class="amount-tier-invest-label">Invest Amount</span>
@@ -4700,6 +5038,9 @@ function openAmountOptionsModal(inputElementId) {
 
 function openReinvestPlansModal() {
   playSound('click');
+  if (hasIncompleteInvestmentOrder) {
+    return showMessage('warning', 'Order In Progress', incompleteOrderReasonText || 'You cannot request another investment until your current order is finalized.');
+  }
   investmentPlanModalMode = 'reinvest';
   activeAmountTargetInputId = null;
   populateAmountOptionsModal();
@@ -4810,7 +5151,8 @@ function getPinnedSummaryText(msg) {
   const photos = extractMediaPhotos(msg);
   const video = extractMediaVideo(msg);
   if (msg.type === 'registration_form') return '📋 Investor Registration Form (Required)';
-  if (msg.type === 'dedicated_payment_form') return `💳 Payment Form — Amount: ₹${msg.payableAmount || 0}`;
+  if (msg.type === 'dedicated_payment_form') return `💳 Payment Form — Amount: ₹${msg.payableAmount || 0} (${msg.orderStatus || 'Verifying'})`;
+  if (msg.type === 'profit_return_order') return `💸 Profit Return Order — +₹${msg.profitAmount || 0} (${msg.profitStatus || 'Processing'})`;
   if (video) return '🎬 Video';
   if (photos.length > 1) return `📷 ${photos.length} Photos`;
   if (photos.length === 1 || msg.type === 'image') return '📷 Photo';
@@ -4916,7 +5258,34 @@ function renderTelegramPinnedBar(messages) {
   }
 }
 
-// NEW USER FILLABLE REGISTRATION FORM & DEDICATED PAYMENT FORM LOGIC
+// HANDLE USER REGISTRATION QR CODE SELECTION
+function handleRegistrationQrFileSelect(event, formMsgId) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+
+  if (!file.type.startsWith('image/')) {
+    event.target.value = '';
+    return showMessage('error', 'Invalid File', 'Please select a valid QR code image.');
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    event.target.value = '';
+    return showMessage('error', 'File Too Large', 'QR code image must be smaller than 5MB.');
+  }
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const previewEl = document.getElementById(`reg_qr_preview_${formMsgId}`);
+    if (previewEl) {
+      previewEl.src = e.target.result;
+      previewEl.classList.remove('hidden');
+      previewEl.dataset.base64 = e.target.result;
+      previewEl.dataset.filename = file.name;
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+// NEW USER FILLABLE REGISTRATION FORM (WITH BOTH UPI ID AND QR CODE IMAGE) & 1ST DEDICATED PAYMENT FORM
 async function submitRegistrationForm(e, formMsgId) {
   if (e) e.preventDefault();
   if (isAccountBlocked || isAccountSuspended) {
@@ -4932,13 +5301,26 @@ async function submitRegistrationForm(e, formMsgId) {
   const upiId = (document.getElementById(`reg_upi_${formMsgId}`)?.value || '').trim();
   const phone = (document.getElementById(`reg_phone_${formMsgId}`)?.value || '').trim();
 
-  const amountNum = parseFloat(amountRaw);
-  if (!name || !age || !occupation || !gender || !amountRaw || isNaN(amountNum) || amountNum <= 0 || !upiId || !phone) {
-    return showMessage('warning', 'All Fields Required', 'Please fill out all 7 required fields before submitting.');
+  const qrFileInput = document.getElementById(`reg_qr_file_${formMsgId}`);
+  const qrPreviewEl = document.getElementById(`reg_qr_preview_${formMsgId}`);
+  const qrFile = qrFileInput?.files?.[0];
+  let userQrBase64 = qrPreviewEl?.dataset?.base64 || '';
+  let userQrFilename = qrPreviewEl?.dataset?.filename || qrFile?.name || 'user_upi_qr.png';
+
+  if (!userQrBase64 && qrFile) {
+    if (!qrFile.type.startsWith('image/')) return showMessage('error', 'Invalid File', 'Please select a valid QR code image.');
+    if (qrFile.size > 5 * 1024 * 1024) return showMessage('error', 'File Too Large', 'QR code image must be under 5MB.');
+    userQrBase64 = await new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = reject;
+      r.readAsDataURL(qrFile);
+    });
   }
 
-  if (userHighestInvestedAmount > 0 && amountNum <= userHighestInvestedAmount) {
-    return showMessage('warning', 'Plan Unavailable', `Please choose a plan higher than ₹${userHighestInvestedAmount.toLocaleString('en-IN')}.`);
+  const amountNum = parseFloat(amountRaw);
+  if (!name || !age || !occupation || !gender || !amountRaw || isNaN(amountNum) || amountNum <= 0 || !upiId || !userQrBase64 || !phone) {
+    return showMessage('warning', 'All Fields Required', 'Please fill all fields including both UPI ID and your QR Code image.');
   }
 
   const parsedAge = parseInt(age, 10);
@@ -4963,6 +5345,8 @@ async function submitRegistrationForm(e, formMsgId) {
       planId: selectedPlanId,
       planTitle: selectedPlanTitle,
       upiId,
+      userQrCode: userQrBase64,
+      userQrFilename,
       phone,
       submittedAt: Date.now()
     };
@@ -4973,31 +5357,37 @@ async function submitRegistrationForm(e, formMsgId) {
       formData: formRecord
     });
 
-    if (amountNum > userHighestInvestedAmount) {
-      userHighestInvestedAmount = amountNum;
-    }
-
     await database.ref(`users/${currentUserKey}`).update({
       investorProfile: formRecord,
-      highestInvestedAmount: userHighestInvestedAmount,
       lastActive: Date.now()
     });
 
+    // Only the FIRST Investment Order is created automatically with the Default QR code;
+    // subsequent orders will have QR/UPI set per order by Admin.
     const now = Date.now();
     await messagesRef.push({
       sender: 'admin',
       senderProfile: MAIN_PROFILE.name,
       type: 'dedicated_payment_form',
       content: `Dedicated Payment Form — Payable Amount: ₹${amountNum}`,
+      orderNumber: 1,
+      isFirstOrder: true,
+      planId: selectedPlanId,
+      planTitle: selectedPlanTitle,
       payableAmount: amountNum,
       expectedProfit: profitNum,
-      planTitle: selectedPlanTitle,
       upiId: upiId,
+      userQrCode: userQrBase64,
+      adminUpiId: '',
+      qrCodeUrl: getEffectiveQrCodeUrl('', true),
       investorName: name,
-      qrCodeUrl: getEffectiveQrCodeUrl(''),
+      phone: phone,
+      orderStatus: 'Verifying',
+      statusDescription: '',
       proofSubmitted: false,
       proofScreenshot: null,
       proofFilename: null,
+      utrCode: '',
       submittedAt: null,
       timestamp: now,
       read: true,
@@ -5005,7 +5395,7 @@ async function submitRegistrationForm(e, formMsgId) {
     });
 
     playSound('success');
-    showMessage('success', 'Form Submitted', 'Registration submitted within the form.');
+    showMessage('success', 'Form Submitted', 'Registration & QR Code submitted within the form.');
   } catch (err) {
     console.error('Registration submit error:', err);
     showMessage('error', 'Submit Failed', 'Unable to submit registration form.');
@@ -5038,6 +5428,7 @@ function handleDedicatedProofFileSelect(event, paymentMsgId) {
   reader.readAsDataURL(file);
 }
 
+// BOTH SCREENSHOT AND 12-DIGIT UTR CODE ARE REQUIRED FOR PAYMENT PROOF
 async function submitDedicatedPaymentProof(paymentMsgId) {
   if (isAccountBlocked || isAccountSuspended) {
     return showMessage('error', 'Restricted', 'Your account cannot submit payment proof right now.');
@@ -5048,6 +5439,12 @@ async function submitDedicatedPaymentProof(paymentMsgId) {
   const currentMsg = snap.val();
   if (!currentMsg || currentMsg.proofSubmitted) {
     return showMessage('info', 'Already Submitted', 'This form is locked.');
+  }
+
+  const utrInput = document.getElementById(`ded_proof_utr_${paymentMsgId}`);
+  const utrVal = (utrInput?.value || '').trim();
+  if (!/^\d{12}$/.test(utrVal)) {
+    return showMessage('warning', 'UTR Required', 'Please enter a valid 12-digit UTR code along with your screenshot.');
   }
 
   const fileInput = document.getElementById(`ded_proof_file_${paymentMsgId}`);
@@ -5068,39 +5465,57 @@ async function submitDedicatedPaymentProof(paymentMsgId) {
     });
   }
 
-  if (!base64Data) return showMessage('warning', 'Screenshot Required', 'Please attach your payment screenshot first.');
+  if (!base64Data) return showMessage('warning', 'Screenshot Required', 'Both Payment Screenshot and 12-digit UTR code are required.');
 
   try {
     await msgRef.update({
       proofSubmitted: true,
       proofScreenshot: base64Data,
       proofFilename: fileName,
+      utrCode: utrVal,
+      orderStatus: currentMsg.orderStatus || 'Verifying',
       submittedAt: Date.now()
     });
 
     playSound('photoSent');
-    showMessage('success', 'Proof Submitted', 'Payment proof recorded inside the form.');
+    showMessage('success', 'Proof Submitted', 'Screenshot & UTR recorded inside the form.');
   } catch (err) {
     console.error('Dedicated proof error:', err);
-    showMessage('error', 'Upload Failed', 'Unable to submit screenshot.');
+    showMessage('error', 'Upload Failed', 'Unable to submit payment proof.');
   }
+}
+
+function getOrderStatusBadgeClass(statusStr) {
+  const s = String(statusStr || '').toLowerCase();
+  if (s === 'confirmed') return 'status-confirmed';
+  if (s === 'success') return 'status-success';
+  if (s === 'declined') return 'status-declined';
+  if (s === 'failed') return 'status-failed';
+  if (s === 'processing') return 'status-processing';
+  return 'status-verifying';
 }
 
 function renderRegistrationFormBubble(message) {
   const div = document.createElement('div');
   div.id = `msg-${message.id}`;
   div.className = 'message-content-wrapper onboarding-form-card';
-  const time = new Date(message.timestamp || Date.now()).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  const time = formatIndianTime12h(message.timestamp || Date.now());
   const isSubmitted = !!message.submitted;
   const fd = message.formData || {};
 
   if (isSubmitted) {
     const profitLine = fd.profit ? `<div><b>Profit:</b> <span style="color:#4ade80;font-weight:800;">+₹${fd.profit}</span></div>` : '';
     const planLine = fd.planTitle ? `<div><b>Plan:</b> <span style="color:#38bdf8;font-weight:700;">${fd.planTitle}</span></div>` : '';
+    const userQrHtml = fd.userQrCode
+      ? `<div style="margin-top:6px;">
+           <div style="font-size:11px;font-weight:700;color:#d8b4fe;margin-bottom:4px;"><b>7. Payout QR Code Image:</b></div>
+           <img src="${fd.userQrCode}" class="dedicated-proof-preview" style="max-height:150px;background:#ffffff;padding:4px;" alt="Investor QR Code" oncontextmenu="return false;" draggable="false" onclick="openClientPhotoGallery(['${fd.userQrCode}'], 0)">
+         </div>`
+      : '';
     div.innerHTML = `
       <div class="onboarding-form-header">
         <span class="onboarding-form-badge"><i class="fas fa-lock"></i> Submitted &amp; Locked</span>
-        <span style="font-size:11px; color:#d8b4fe;">${time}</span>
+        <span style="font-size:11px; color:#d8b4fe;">${time} IST</span>
       </div>
       <div class="onboarding-form-title">Investor Registration Details</div>
       <div style="font-size:12px; color:#f3e8ff; display:flex; flex-direction:column; gap:4px; margin-top:8px;">
@@ -5112,11 +5527,12 @@ function renderRegistrationFormBubble(message) {
         <div><b>5. Amount:</b> <span style="color:#fb923c;font-weight:800;">₹${fd.amount || 0}</span></div>
         ${profitLine}
         <div><b>6. UPI ID:</b> ${fd.upiId || '-'}</div>
-        <div><b>7. Phone Number:</b> ${fd.phone || '-'}</div>
+        ${userQrHtml}
+        <div><b>8. Phone Number:</b> ${fd.phone || '-'}</div>
       </div>
       <div class="onboarding-locked-banner">
         <i class="fas fa-shield-check"></i>
-        <span>Registration Details Submitted successfully ✓</span>
+        <span>Registration Details &amp; QR Code Submitted successfully ✓</span>
       </div>
     `;
     return div;
@@ -5127,10 +5543,10 @@ function renderRegistrationFormBubble(message) {
   div.innerHTML = `
     <div class="onboarding-form-header">
       <span class="onboarding-form-badge"><i class="fas fa-clipboard-list"></i> Required Form</span>
-      <span style="font-size:11px; color:#f5d0fe;">${time}</span>
+      <span style="font-size:11px; color:#f5d0fe;">${time} IST</span>
     </div>
     <div class="onboarding-form-title">Please Fill In the Registration Form</div>
-    <div class="onboarding-form-sub">All 7 details are required before your dedicated Investment Order form is generated.</div>
+    <div class="onboarding-form-sub">All details including both UPI ID &amp; QR Code image are required before your 1st Investment Order is generated.</div>
     <form class="onboarding-field-grid" onsubmit="submitRegistrationForm(event, '${message.id}')">
       <div class="onboarding-field">
         <label for="reg_name_${message.id}">1. Name *</label>
@@ -5158,11 +5574,16 @@ function renderRegistrationFormBubble(message) {
         <input type="text" id="${amountInputId}" class="amount-picker-trigger" placeholder="Tap to choose from available investment plans" readonly required onclick="openAmountOptionsModal('${amountInputId}')">
       </div>
       <div class="onboarding-field">
-        <label for="reg_upi_${message.id}">6. UPI ID *</label>
+        <label for="reg_upi_${message.id}">6. Your UPI ID *</label>
         <input type="text" id="reg_upi_${message.id}" placeholder="e.g. name@upi" required>
       </div>
       <div class="onboarding-field">
-        <label for="reg_phone_${message.id}">7. Phone Number *</label>
+        <label for="reg_qr_file_${message.id}">7. Upload Your QR Code Image *</label>
+        <input type="file" id="reg_qr_file_${message.id}" accept="image/*" required onchange="handleRegistrationQrFileSelect(event, '${message.id}')">
+        <img id="reg_qr_preview_${message.id}" class="dedicated-proof-preview hidden" style="max-height:140px;background:#ffffff;padding:4px;" alt="QR Preview" oncontextmenu="return false;" draggable="false">
+      </div>
+      <div class="onboarding-field">
+        <label for="reg_phone_${message.id}">8. Phone Number *</label>
         <input type="tel" id="reg_phone_${message.id}" placeholder="Enter your phone number" required>
       </div>
       <button type="submit" class="onboarding-submit-btn">
@@ -5177,31 +5598,63 @@ function renderDedicatedPaymentFormBubble(message) {
   const div = document.createElement('div');
   div.id = `msg-${message.id}`;
   div.className = 'message-content-wrapper dedicated-payment-card';
-  const time = new Date(message.timestamp || Date.now()).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  const time = formatIndianTime12h(message.timestamp || Date.now());
   const amountVal = message.payableAmount || 0;
   const profitVal = message.expectedProfit || 0;
   const isProofSubmitted = !!message.proofSubmitted;
-  const qrImageUrl = getEffectiveQrCodeUrl(message.qrCodeUrl);
+  const isFirstOrd = message.isFirstOrder === true || message.orderNumber === 1;
+  const qrImageUrl = getEffectiveQrCodeUrl(message.qrCodeUrl, isFirstOrd);
+  const paymentUpiId = (message.adminUpiId || message.paymentUpiId || '').trim();
+  const orderStatusText = message.orderStatus || 'Verifying';
+  const statusBadgeClass = getOrderStatusBadgeClass(orderStatusText);
+  const statusDesc = (message.statusDescription || '').trim();
+
+  const statusDescHtml = statusDesc
+    ? `<div class="status-desc-box"><b style="color:#38bdf8;">Admin Status Note:</b> ${statusDesc}</div>`
+    : '';
+
+  const adminUpiCopyHtml = paymentUpiId
+    ? `<div class="upi-copy-strip">
+         <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;">
+           <span style="font-size:10.5px;color:#7dd3fc;display:block;font-weight:700;">Pay to UPI ID:</span>
+           <b style="font-family:monospace;font-size:13px;color:#ffffff;">${paymentUpiId}</b>
+         </div>
+         <button type="button" class="auto-btn" style="flex:0 0 auto;padding:7px 11px;background:#0ea5e9;color:#ffffff;border-radius:8px;" onclick="copyUpiIdText('${paymentUpiId.replace(/'/g, "\\'")}')">
+           <i class="fas fa-copy"></i> Copy UPI
+         </button>
+       </div>`
+    : '';
+
+  const qrSectionHtml = qrImageUrl
+    ? `<img src="${qrImageUrl}" class="auto-reply-qr message-image dynamic-rtdb-qr-img" data-use-default="${isFirstOrd ? 'true' : 'false'}" alt="Payment QR" onclick="openClientPhotoGallery(['${qrImageUrl}'], 0)">
+       <div class="auto-reply-actions" style="margin-top:6px;">
+         <button type="button" class="auto-btn btn-download-qr dynamic-rtdb-qr-dl-btn" data-use-default="${isFirstOrd ? 'true' : 'false'}" onclick="downloadQR('${qrImageUrl}')"><i class="fas fa-download"></i> Download QR</button>
+       </div>`
+    : (!paymentUpiId ? `<div style="padding:10px;border-radius:10px;background:rgba(15,23,42,0.65);border:1px dashed rgba(125,211,252,0.4);font-size:12px;color:#bae6fd;margin:6px 0;"><i class="fas fa-clock"></i> Waiting for Admin to assign QR Code / UPI ID for this order...</div>` : '');
 
   let proofSectionHtml = '';
   if (isProofSubmitted) {
     proofSectionHtml = `
       ${message.proofScreenshot ? `<img src="${message.proofScreenshot}" class="dedicated-proof-preview" alt="Submitted Proof" oncontextmenu="return false;" draggable="false" onclick="openClientPhotoGallery(['${message.proofScreenshot}'], 0)">` : ''}
-      <div class="onboarding-locked-banner">
-        <i class="fas fa-lock"></i>
-        <span>Payment proof submitted inside this form (${message.proofFilename || 'Screenshot'}).</span>
+      <div class="onboarding-locked-banner" style="flex-direction:column;align-items:flex-start;gap:4px;">
+        <div><i class="fas fa-lock"></i> <b>Payment Proof Submitted</b> (${message.proofFilename || 'Screenshot'})</div>
+        ${message.utrCode ? `<div><i class="fas fa-hashtag"></i> <b>UTR Code:</b> <span style="font-family:monospace;">${message.utrCode}</span></div>` : ''}
       </div>
     `;
   } else {
     proofSectionHtml = `
       <div class="dedicated-proof-dropzone">
+        <label style="display:block; font-size:11.5px; font-weight:700; color:#bae6fd; margin-bottom:5px;">
+          <i class="fas fa-hashtag"></i> 1. Enter 12-Digit UTR Code *
+        </label>
+        <input type="text" id="ded_proof_utr_${message.id}" maxlength="12" inputmode="numeric" placeholder="Enter exact 12-digit UTR number" style="width:100%;padding:8px 10px;border-radius:9px;border:1px solid rgba(125,211,252,0.45);background:rgba(15,23,42,0.85);color:#ffffff;font-size:13px;margin-bottom:9px;outline:none;">
         <label style="display:block; font-size:11.5px; font-weight:700; color:#bae6fd; margin-bottom:6px;">
-          <i class="fas fa-camera"></i> Attach Payment Proof Screenshot *
+          <i class="fas fa-camera"></i> 2. Attach Payment Proof Screenshot *
         </label>
         <input type="file" id="ded_proof_file_${message.id}" accept="image/*" style="width:100%; font-size:12px; color:#e2e8f0;" onchange="handleDedicatedProofFileSelect(event, '${message.id}')">
         <img id="ded_proof_preview_${message.id}" class="dedicated-proof-preview hidden" alt="Proof Preview" oncontextmenu="return false;" draggable="false">
         <button type="button" class="onboarding-submit-btn" style="background: linear-gradient(90deg, #0ea5e9, #10b981); margin-top:10px;" onclick="submitDedicatedPaymentProof('${message.id}')">
-          <i class="fas fa-cloud-upload-alt"></i> Attach &amp; Submit Proof
+          <i class="fas fa-cloud-upload-alt"></i> Submit Screenshot &amp; UTR Proof
         </button>
       </div>
     `;
@@ -5209,97 +5662,101 @@ function renderDedicatedPaymentFormBubble(message) {
 
   div.innerHTML = `
     <div class="onboarding-form-header">
-      <span class="onboarding-form-badge" style="background: linear-gradient(90deg, #0284c7, #10b981);"><i class="fas fa-credit-card"></i> Dedicated Payment Form</span>
-      <span style="font-size:11px; color:#bae6fd;">${time}</span>
+      <span class="onboarding-form-badge" style="background: linear-gradient(90deg, #0284c7, #10b981);"><i class="fas fa-credit-card"></i> Investment Order</span>
+      <span class="order-status-pill ${statusBadgeClass}">${orderStatusText}</span>
     </div>
-    <div style="font-size:12px; color:#e0f2fe;">
-      Investor: <b>${message.investorName || 'Investor'}</b> · UPI: <b>${message.upiId || '-'}</b>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#bae6fd;margin-bottom:4px;">
+      <span>Investor: <b>${message.investorName || 'Investor'}</b></span>
+      <span>${time} IST</span>
     </div>
     <div class="dedicated-amount-pill">
       <span>Payable Amount:</span>
       <span>₹${amountVal}${profitVal ? ` <small style="color:#4ade80;">(+₹${profitVal} Profit)</small>` : ''}</span>
     </div>
-    <img src="${qrImageUrl}" class="auto-reply-qr message-image dynamic-rtdb-qr-img" alt="Payment QR" style="${qrImageUrl ? '' : 'display:none;'}" onclick="openClientPhotoGallery(['${qrImageUrl}'], 0)">
-    <div class="auto-reply-actions" style="margin-top:6px;">
-      <button type="button" class="auto-btn btn-download-qr dynamic-rtdb-qr-dl-btn" onclick="downloadQR('${qrImageUrl}')"><i class="fas fa-download"></i> Download QR</button>
-    </div>
+    ${qrSectionHtml}
+    ${adminUpiCopyHtml}
+    ${statusDescHtml}
     ${proofSectionHtml}
   `;
   return div;
 }
 
-function openSubmitProofModal(serviceName, msgId, hasUtr, hasScr) {
+// PROFIT RETURN ORDER CARD (CREATED WHEN INVESTMENT ORDER IS CONFIRMED BY ADMIN)
+function renderProfitReturnOrderBubble(message) {
+  const div = document.createElement('div');
+  div.id = `msg-${message.id}`;
+  div.className = 'message-content-wrapper profit-return-card';
+  const time = formatIndianTime12h(message.timestamp || Date.now());
+  const profitStatus = message.profitStatus || message.orderStatus || 'Processing';
+  const statusBadgeClass = getOrderStatusBadgeClass(profitStatus);
+  const statusDesc = (message.statusDescription || '').trim();
+  const payoutProofImg = message.payoutProofScreenshot || message.proofScreenshot || '';
+
+  div.innerHTML = `
+    <div class="onboarding-form-header" style="border-bottom-color:rgba(52,211,153,0.3);">
+      <span class="onboarding-form-badge" style="background: linear-gradient(90deg, #059669, #10b981);"><i class="fas fa-hand-holding-usd"></i> Profit Return Order</span>
+      <span class="order-status-pill ${statusBadgeClass}">${profitStatus}</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#a7f3d0;margin-bottom:6px;">
+      <span>Investor: <b>${message.investorName || 'Investor'}</b></span>
+      <span>${time} IST</span>
+    </div>
+    <div style="background:rgba(6,78,59,0.65);border:1px solid rgba(52,211,153,0.45);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:12.5px;">
+      <div style="display:flex;justify-content:space-between;"><span>Invested Amount:</span><b>₹${Number(message.investAmount || 0).toLocaleString('en-IN')}</b></div>
+      <div style="display:flex;justify-content:space-between;color:#6ee7b7;font-size:14px;"><span>Profit Return Payout:</span><b>+₹${Number(message.profitAmount || 0).toLocaleString('en-IN')}</b></div>
+      ${message.upiId ? `<div style="font-size:11.5px;color:#d1fae5;margin-top:2px;">Payout UPI ID: <b>${message.upiId}</b></div>` : ''}
+    </div>
+    ${payoutProofImg ? `<img src="${payoutProofImg}" class="dedicated-proof-preview" alt="Payout Proof" oncontextmenu="return false;" draggable="false" onclick="openClientPhotoGallery(['${payoutProofImg}'], 0)">` : ''}
+    ${statusDesc ? `<div class="status-desc-box"><b style="color:#6ee7b7;">Payout Note:</b> ${statusDesc}</div>` : ''}
+  `;
+  return div;
+}
+
+function openSubmitProofModal(serviceName, msgId) {
   currentProofMsgId = msgId;
   document.getElementById('proofUtr').value = '';
   document.getElementById('proofScreenshot').value = '';
-  
-  const typeSelect = document.getElementById('proofType');
-  typeSelect.innerHTML = '';
-  if (!hasScr) typeSelect.innerHTML += '<option value="screenshot">Upload Screenshot</option>';
-  if (!hasUtr) typeSelect.innerHTML += '<option value="utr">Input UTR Code</option>';
-  
-  typeSelect.dispatchEvent(new Event('change'));
   submitProofModal.classList.add('active');
 }
 closeSubmitProofModal.addEventListener('click', () => submitProofModal.classList.remove('active'));
 
-proofType.addEventListener('change', (e) => {
-  if (e.target.value === 'utr') {
-    utrInputGroup.classList.remove('hidden');
-    screenshotInputGroup.classList.add('hidden');
-  } else {
-    utrInputGroup.classList.add('hidden');
-    screenshotInputGroup.classList.remove('hidden');
-  }
-});
-
-// USERS UPLOAD PROOF
+// USERS UPLOAD BOTH SCREENSHOT AND UTR CODE
 sendProofBtn.addEventListener('click', async () => {
   if (isAccountBlocked || isAccountSuspended) {
     submitProofModal.classList.remove('active');
     return showMessage('error', 'Action Restricted', 'Your account is restricted from uploading proofs.');
   }
 
-  const type = proofType.value;
-  const messagesRef = database.ref(`chats/${currentUserKey}/messages`);
+  const utr = document.getElementById('proofUtr').value.trim();
+  const file = document.getElementById('proofScreenshot').files[0];
 
-  if (type === 'utr') {
-    const utr = document.getElementById('proofUtr').value.trim();
-    if (!/^\d{12}$/.test(utr)) return showMessage('error', 'Invalid UTR', 'UTR code must be exactly 12 digits');
-    
+  if (!/^\d{12}$/.test(utr)) return showMessage('error', 'Invalid UTR', 'Both screenshot and a valid 12-digit UTR code are required.');
+  if (!file) return showMessage('warning', 'Screenshot Required', 'Please select your payment screenshot as well.');
+  if (file.size > 5 * 1024 * 1024) return showMessage('error', 'File Too Large', 'Image must be < 5MB');
+
+  const messagesRef = database.ref(`chats/${currentUserKey}/messages`);
+  const reader = new FileReader();
+  reader.onload = async (e) => {
     if (currentProofMsgId) {
       await messagesRef.child(currentProofMsgId).update({
         hasSubmittedUtr: true,
         submittedUtr: utr,
+        hasSubmittedScreenshot: true,
+        proofScreenshot: e.target.result,
+        proofFilename: file.name,
         proofUpdatedAt: Date.now()
       });
     }
-  } else {
-    const file = document.getElementById('proofScreenshot').files[0];
-    if (!file) return showMessage('warning', 'Empty', 'Select screenshot');
-    if (file.size > 5 * 1024 * 1024) return showMessage('error', 'File Too Large', 'Image must be < 5MB');
-    
-    const reader = new FileReader();
-    reader.onload = async (e) => {
-      if (currentProofMsgId) {
-        await messagesRef.child(currentProofMsgId).update({
-          hasSubmittedScreenshot: true,
-          proofScreenshot: e.target.result,
-          proofFilename: file.name,
-          proofUpdatedAt: Date.now()
-        });
-      }
-    };
-    reader.readAsDataURL(file);
-  }
-  
-  submitProofModal.classList.remove('active');
-  showMessage('success', 'Recorded', 'Payment proof updated inside the form.');
+    submitProofModal.classList.remove('active');
+    playSound('photoSent');
+    showMessage('success', 'Recorded', 'Both screenshot and UTR proof recorded inside the form.');
+  };
+  reader.readAsDataURL(file);
 });
 
-// ONLY PAYMENT QR CODE DOWNLOAD IS ALLOWED (FETCHED DYNAMICALLY FROM RTDB)
+// ONLY PAYMENT QR CODE DOWNLOAD IS ALLOWED
 function downloadQR(customQrUrl) {
-  const targetUrl = getEffectiveQrCodeUrl(customQrUrl);
+  const targetUrl = getEffectiveQrCodeUrl(customQrUrl, true);
   if (!targetUrl) {
     return showMessage('warning', 'QR Unavailable', 'QR code has not been configured by Admin yet.');
   }
@@ -5389,7 +5846,7 @@ function closeMessageMenu() {
 }
 
 function openMessageMenu(e, msg) {
-  if (msg.type === 'registration_form' || msg.type === 'dedicated_payment_form' || msg.type === 'pin_event') return;
+  if (msg.type === 'pin_event') return;
   currentContextMessage = msg;
   const menu = document.getElementById('msgContextMenu');
   const overlay = document.getElementById('msgContextOverlay');
@@ -5418,8 +5875,9 @@ function getPreviewText(msg) {
   if (photos.length === 1 || msg.type === 'image') return '📸 Photo';
   if (msg.type === 'command' || msg.type === 'investment_request') return '💰 Investment Request';
   if (msg.type === 'auto-reply') return `🤖 ${MAIN_PROFILE.name} Auto-Reply`;
-  if (msg.type === 'registration_form') return '📋 Registration Form';
-  if (msg.type === 'dedicated_payment_form') return `💳 Payment Form (₹${msg.payableAmount || 0})`;
+  if (msg.type === 'registration_form') return '📋 Investor Registration Form';
+  if (msg.type === 'dedicated_payment_form') return `💳 Investment Order (₹${msg.payableAmount || 0})`;
+  if (msg.type === 'profit_return_order') return `💸 Profit Return Order (+₹${msg.profitAmount || 0})`;
   return msg.content || '';
 }
 
@@ -5468,199 +5926,8 @@ function handleMenuDelete() {
   closeMessageMenu();
 }
 
-// RENDERING CHAT MESSAGES
-function renderMessage(message) {
-  if (message.type === 'pin_event') {
-    const sysDiv = document.createElement('div');
-    sysDiv.id = `msg-wrap-${message.id}`;
-    sysDiv.className = 'tg-system-pin-event';
-    const targetSnippet = message.targetPreview ? `: "${message.targetPreview}"` : '';
-    sysDiv.innerHTML = `<i class="fas fa-thumbtack" style="color:#64b5f6;font-size:11px;"></i> <span><b>${MAIN_PROFILE.name}</b> pinned a message${targetSnippet}</span>`;
-    if (message.targetMessageId) sysDiv.onclick = () => scrollToPinnedMessage(message.targetMessageId);
-    return sysDiv;
-  }
-
-  if (message.type === 'registration_form') {
-    const wrapperDiv = document.createElement('div');
-    wrapperDiv.className = 'msg-swipe-wrapper admin-wrapper';
-    wrapperDiv.id = `msg-wrap-${message.id}`;
-    wrapperDiv.style.alignItems = 'stretch';
-    wrapperDiv.appendChild(renderRegistrationFormBubble(message));
-    return wrapperDiv;
-  }
-
-  if (message.type === 'dedicated_payment_form') {
-    const wrapperDiv = document.createElement('div');
-    wrapperDiv.className = 'msg-swipe-wrapper admin-wrapper';
-    wrapperDiv.id = `msg-wrap-${message.id}`;
-    wrapperDiv.style.alignItems = 'stretch';
-    wrapperDiv.appendChild(renderDedicatedPaymentFormBubble(message));
-    return wrapperDiv;
-  }
-
-  const wrapperDiv = document.createElement('div');
-  const isUser = message.sender === 'user';
-  wrapperDiv.className = `msg-swipe-wrapper ${!isUser ? 'admin-wrapper' : 'user-wrapper'}`;
-  wrapperDiv.id = `msg-wrap-${message.id}`;
-  
-  const swipeIcon = document.createElement('div');
-  swipeIcon.className = 'swipe-reply-icon';
-  swipeIcon.innerHTML = '<i class="fas fa-reply"></i>';
-
-  const messageDiv = document.createElement('div');
-  messageDiv.id = `msg-${message.id}`;
-  const time = new Date(message.timestamp).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-  const tickHtml = isUser ? (message.read ? `<span style="font-size: 13px; margin-left: 6px; color: #ffffff;">✓✓</span>` : `<span style="font-size: 13px; margin-left: 6px; color: #9ca3af;">✓</span>`) : '';
-
-  const profileHeaderHtml = (!isUser && message.type !== 'auto-reply')
-    ? `<div class="exec-sender-title"><i class="fas fa-shield-alt"></i> ${MAIN_PROFILE.name}</div>`
-    : '';
-
-  let innerReplyHtml = '';
-  if (message.replyToId) {
-    innerReplyHtml = `
-      <div class="msg-replied-to" onclick="scrollToPinnedMessage('${message.replyToId}')">
-        <div class="msg-replied-title">${message.replyToSender || (isUser ? 'You' : MAIN_PROFILE.name)}</div>
-        <div class="msg-replied-text">${message.replyToText}</div>
-      </div>`;
-  }
-
-  let reactionsHtml = '';
-  if (message.reactions) {
-    reactionsHtml = `<div class="msg-reactions-container">` + Object.entries(message.reactions).map(([key, emoji]) =>
-      `<span class="msg-reaction" title="Click to remove reaction" onclick="event.stopPropagation(); toggleMessageReaction('${message.id}', '${key}')">${emoji}</span>`
-    ).join('') + `</div>`;
-  }
-
-  if (message.type === 'investment_request') {
-    messageDiv.className = `message-content-wrapper message user invest-request-bubble`;
-    messageDiv.innerHTML = `
-      ${innerReplyHtml}
-      <div style="font-weight: 800; font-size:11.5px; color:#38bdf8; margin-bottom: 6px; border-bottom: 1px solid rgba(56,189,248,0.28); padding-bottom: 4px; display:flex; align-items:center; gap:6px;"><i class="fas fa-coins" style="color:#fb923c;"></i> INVESTMENT REQUEST</div>
-      <div style="word-wrap: break-word; white-space: pre-wrap; font-size: 13px; line-height:1.45;">${message.content}</div>
-      <div class="message-time">${time} ${tickHtml}</div>
-      ${reactionsHtml}
-    `;
-  } else if (message.type === 'command') {
-    messageDiv.className = `message-content-wrapper message user command-msg`;
-    messageDiv.innerHTML = `
-      ${innerReplyHtml}
-      <div style="font-weight: 800; font-size:12px; margin-bottom: 6px; opacity: 0.9; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 4px;"><i class="fas fa-file-contract"></i> OFFICIAL REQUEST</div>
-      <div style="word-wrap: break-word; white-space: pre-wrap; font-size: 13px;">${message.content}</div>
-      <div class="message-time">${time} ${tickHtml}</div>
-      ${reactionsHtml}
-    `;
-  } else if (message.type === 'auto-reply') {
-    messageDiv.className = `message-content-wrapper message admin auto-reply`;
-    
-    const calcHtml = message.isVideoCall
-      ? `<div class="calc-box">
-          <label style="font-size:12px;">Talk Time Required (Minutes):</label>
-          <input type="number" id="time-input-${message.id}" min="1" value="1">
-          <div class="calc-total">Total Amount: ₹<span id="total-price-${message.id}">${100 + (message.servicePrice || 0)}</span></div>
-          <div style="font-size:10px; opacity:0.8;">Base access: ₹100 + ₹${message.servicePrice || 0}/min</div>
-         </div>`
-      : `<div class="calc-total" style="margin:8px 0;">Amount to Pay: ₹${message.servicePrice || 0}</div>`;
-
-    if (message.isVideoCall) {
-      setTimeout(() => {
-        const inp = document.getElementById(`time-input-${message.id}`);
-        const tot = document.getElementById(`total-price-${message.id}`);
-        if (inp && tot) {
-          inp.addEventListener('input', (e) => {
-            const mins = parseInt(e.target.value) || 0;
-            tot.textContent = 100 + (mins * (message.servicePrice || 0));
-          });
-        }
-      }, 0);
-    }
-
-    const qrImageUrl = getEffectiveQrCodeUrl(message.qrCodeUrl);
-    const payLinkHtml = message.paymentLink
-      ? `<a href="${message.paymentLink}" target="_blank" class="auto-btn" style="background:#f59e0b; color:white; text-decoration:none; display:flex; margin: 10px 0 0 0; width: 100%; justify-content: center; box-sizing: border-box;"><i class="fas fa-bolt"></i> PAY INSTANTLY</a>`
-      : '';
-
-    const hasUtr = !!message.hasSubmittedUtr;
-    const hasScr = !!message.hasSubmittedScreenshot;
-    const bothSubmitted = hasUtr && hasScr;
-
-    const proofStatusBadgeHtml = (hasUtr || hasScr) ? `
-      <div style="margin-top:8px;padding:7px 9px;border-radius:8px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);font-size:11.5px;color:#a7f3d0;">
-        ${hasUtr ? `<div><b>UTR Recorded:</b> ${message.submittedUtr || 'Submitted'}</div>` : ''}
-        ${hasScr ? `<div><b>Screenshot Recorded:</b> ${message.proofFilename || 'Attached'}</div>` : ''}
-      </div>
-    ` : '';
-
-    messageDiv.innerHTML = `
-      ${innerReplyHtml}
-      <div class="auto-reply-title"><i class="fas fa-robot"></i> ${MAIN_PROFILE.name} AUTO-REPLY</div>
-      <div style="font-size: 13px;">Please complete the payment<br>for <b>${message.serviceName || MAIN_PROFILE.name}</b>.</div>
-      ${calcHtml}
-      <img src="${qrImageUrl}" class="auto-reply-qr message-image dynamic-rtdb-qr-img" alt="Payment QR" style="${qrImageUrl ? '' : 'display:none;'}" onclick="openClientPhotoGallery(['${qrImageUrl}'], 0)">
-      ${payLinkHtml}
-      ${proofStatusBadgeHtml}
-      <div class="auto-reply-actions">
-          <button class="auto-btn btn-download-qr dynamic-rtdb-qr-dl-btn" onclick="downloadQR('${qrImageUrl}')"><i class="fas fa-download"></i> QR</button>
-          <button class="auto-btn btn-submit-proof" ${bothSubmitted ? 'disabled style="background:gray;cursor:not-allowed;"' : `onclick="openSubmitProofModal('${message.serviceName}', '${message.id}', ${hasUtr}, ${hasScr})"`}><i class="fas fa-upload"></i> ${bothSubmitted ? 'PROOF SENT' : 'PROOF'}</button>
-      </div>
-      <div class="message-time">${time}</div>
-      ${reactionsHtml}
-    `;
-  } else {
-    messageDiv.className = `message-content-wrapper message ${message.sender}`;
-    const msgPhotos = extractMediaPhotos(message);
-    const msgVideo = extractMediaVideo(message);
-    const isImage = message.type === 'image' || msgPhotos.length > 0;
-    const isVideo = message.type === 'video' || !!msgVideo;
-
-    if (isImage || isVideo) {
-      const encodedPhotos = encodePhotosForAttr(msgPhotos);
-      const albumHtml = isImage ? renderTelegramPhotoAlbumHtml(msgPhotos, encodedPhotos) : '';
-      const videoHtml = isVideo ? renderTelegramVideoCardHtml(msgVideo) : '';
-      const captionRaw = message.caption || '';
-      const displayCaption = captionRaw
-        ? captionRaw.replace(/(https?:\/\/[^\s]+)/g, `<a href="$1" target="_blank" style="color:inherit; text-decoration:underline;">$1</a>`)
-        : '';
-      const captionHtml = displayCaption
-        ? `<div style="word-wrap: break-word; white-space: pre-wrap; margin-top: 4px;">${displayCaption}</div>`
-        : '';
-
-      messageDiv.innerHTML = `
-        ${innerReplyHtml}
-        ${profileHeaderHtml}
-        ${albumHtml}
-        ${videoHtml}
-        ${captionHtml}
-        <div class="message-time">${time} ${tickHtml}</div>
-        ${reactionsHtml}
-      `;
-    } else {
-      const emojiStats = getEmojiStats(message.content || '');
-      let extraClasses = '';
-      if (emojiStats.isOnly) {
-        extraClasses = ' emoji-only';
-        if (emojiStats.count === 1) extraClasses += ' emoji-size-1';
-        else if (emojiStats.count === 2) extraClasses += ' emoji-size-2';
-        else extraClasses += ' emoji-size-multi';
-      }
-
-      messageDiv.className += extraClasses;
-      const displayContent = (message.content || '').replace(/(https?:\/\/[^\s]+)/g, `<a href="$1" target="_blank" style="color:inherit; text-decoration:underline;">$1</a>`);
-
-      messageDiv.innerHTML = `
-        ${innerReplyHtml}
-        ${profileHeaderHtml}
-        <div style="word-wrap: break-word; white-space: pre-wrap;">${displayContent}</div>
-        <div class="message-time">${time} ${tickHtml}</div>
-        ${reactionsHtml}
-      `;
-    }
-  }
-
-  wrapperDiv.appendChild(messageDiv);
-  wrapperDiv.appendChild(swipeIcon);
-
-  // SWIPE-TO-REPLY TOUCH EVENTS
+// ATTACH SWIPE-TO-REPLY & CONTEXT MENU TO ALL MESSAGE & FORM BUBBLES
+function attachBubbleInteractionHandlers(wrapperDiv, messageDiv, swipeIcon, message, isUser) {
   let startX = 0, startY = 0, isSwiping = false, isVerticalScroll = false;
 
   messageDiv.addEventListener('touchstart', (e) => {
@@ -5711,17 +5978,246 @@ function renderMessage(message) {
       e.target.closest('.message-image') || 
       e.target.closest('.msg-replied-to') || 
       e.target.closest('.msg-reaction') ||
-      e.target.closest('.onboarding-form-card') ||
-      e.target.closest('.dedicated-payment-card') ||
       e.target.closest('button') || 
       e.target.closest('.auto-btn') || 
-      e.target.tagName.toLowerCase() === 'input' ||
-      e.target.tagName.toLowerCase() === 'select'
+      e.target.closest('a') ||
+      ['input', 'select', 'textarea', 'label'].includes(e.target.tagName.toLowerCase())
     ) return;
     
     playSound('click');
     openMessageMenu(e, message);
   });
+}
+
+// RENDERING CHAT MESSAGES
+function renderMessage(message) {
+  if (message.type === 'pin_event') {
+    const sysDiv = document.createElement('div');
+    sysDiv.id = `msg-wrap-${message.id}`;
+    sysDiv.className = 'tg-system-pin-event';
+    const targetSnippet = message.targetPreview ? `: "${message.targetPreview}"` : '';
+    sysDiv.innerHTML = `<i class="fas fa-thumbtack" style="color:#64b5f6;font-size:11px;"></i> <span><b>${MAIN_PROFILE.name}</b> pinned a message${targetSnippet}</span>`;
+    if (message.targetMessageId) sysDiv.onclick = () => scrollToPinnedMessage(message.targetMessageId);
+    return sysDiv;
+  }
+
+  let reactionsHtml = '';
+  if (message.reactions) {
+    reactionsHtml = `<div class="msg-reactions-container">` + Object.entries(message.reactions).map(([key, emoji]) =>
+      `<span class="msg-reaction" title="Click to remove reaction" onclick="event.stopPropagation(); toggleMessageReaction('${message.id}', '${key}')">${emoji}</span>`
+    ).join('') + `</div>`;
+  }
+
+  if (message.type === 'registration_form') {
+    const wrapperDiv = document.createElement('div');
+    wrapperDiv.className = 'msg-swipe-wrapper admin-wrapper';
+    wrapperDiv.id = `msg-wrap-${message.id}`;
+    wrapperDiv.style.alignItems = 'stretch';
+    const swipeIcon = document.createElement('div');
+    swipeIcon.className = 'swipe-reply-icon';
+    swipeIcon.innerHTML = '<i class="fas fa-reply"></i>';
+    const formDiv = renderRegistrationFormBubble(message);
+    if (reactionsHtml) formDiv.insertAdjacentHTML('beforeend', reactionsHtml);
+    wrapperDiv.appendChild(formDiv);
+    wrapperDiv.appendChild(swipeIcon);
+    attachBubbleInteractionHandlers(wrapperDiv, formDiv, swipeIcon, message, false);
+    return wrapperDiv;
+  }
+
+  if (message.type === 'dedicated_payment_form') {
+    const wrapperDiv = document.createElement('div');
+    wrapperDiv.className = 'msg-swipe-wrapper admin-wrapper';
+    wrapperDiv.id = `msg-wrap-${message.id}`;
+    wrapperDiv.style.alignItems = 'stretch';
+    const swipeIcon = document.createElement('div');
+    swipeIcon.className = 'swipe-reply-icon';
+    swipeIcon.innerHTML = '<i class="fas fa-reply"></i>';
+    const payDiv = renderDedicatedPaymentFormBubble(message);
+    if (reactionsHtml) payDiv.insertAdjacentHTML('beforeend', reactionsHtml);
+    wrapperDiv.appendChild(payDiv);
+    wrapperDiv.appendChild(swipeIcon);
+    attachBubbleInteractionHandlers(wrapperDiv, payDiv, swipeIcon, message, false);
+    return wrapperDiv;
+  }
+
+  if (message.type === 'profit_return_order') {
+    const wrapperDiv = document.createElement('div');
+    wrapperDiv.className = 'msg-swipe-wrapper admin-wrapper';
+    wrapperDiv.id = `msg-wrap-${message.id}`;
+    wrapperDiv.style.alignItems = 'stretch';
+    const swipeIcon = document.createElement('div');
+    swipeIcon.className = 'swipe-reply-icon';
+    swipeIcon.innerHTML = '<i class="fas fa-reply"></i>';
+    const profitDiv = renderProfitReturnOrderBubble(message);
+    if (reactionsHtml) profitDiv.insertAdjacentHTML('beforeend', reactionsHtml);
+    wrapperDiv.appendChild(profitDiv);
+    wrapperDiv.appendChild(swipeIcon);
+    attachBubbleInteractionHandlers(wrapperDiv, profitDiv, swipeIcon, message, false);
+    return wrapperDiv;
+  }
+
+  const wrapperDiv = document.createElement('div');
+  const isUser = message.sender === 'user';
+  wrapperDiv.className = `msg-swipe-wrapper ${!isUser ? 'admin-wrapper' : 'user-wrapper'}`;
+  wrapperDiv.id = `msg-wrap-${message.id}`;
+  
+  const swipeIcon = document.createElement('div');
+  swipeIcon.className = 'swipe-reply-icon';
+  swipeIcon.innerHTML = '<i class="fas fa-reply"></i>';
+
+  const messageDiv = document.createElement('div');
+  messageDiv.id = `msg-${message.id}`;
+  const time = formatIndianTime12h(message.timestamp);
+  const tickHtml = isUser ? (message.read ? `<span style="font-size: 13px; margin-left: 6px; color: #ffffff;">✓✓</span>` : `<span style="font-size: 13px; margin-left: 6px; color: #9ca3af;">✓</span>`) : '';
+
+  const profileHeaderHtml = (!isUser && message.type !== 'auto-reply')
+    ? `<div class="exec-sender-title"><i class="fas fa-shield-alt"></i> ${MAIN_PROFILE.name}</div>`
+    : '';
+
+  let innerReplyHtml = '';
+  if (message.replyToId) {
+    innerReplyHtml = `
+      <div class="msg-replied-to" onclick="scrollToPinnedMessage('${message.replyToId}')">
+        <div class="msg-replied-title">${message.replyToSender || (isUser ? 'You' : MAIN_PROFILE.name)}</div>
+        <div class="msg-replied-text">${message.replyToText}</div>
+      </div>`;
+  }
+
+  if (message.type === 'investment_request') {
+    const reqStatus = message.orderStatus || message.status || 'Verifying';
+    const reqBadgeClass = getOrderStatusBadgeClass(reqStatus);
+    const reqDescHtml = message.statusDescription ? `<div class="status-desc-box" style="margin-top:6px;"><b>Admin Note:</b> ${message.statusDescription}</div>` : '';
+    messageDiv.className = `message-content-wrapper message user invest-request-bubble`;
+    messageDiv.innerHTML = `
+      ${innerReplyHtml}
+      <div style="font-weight: 800; font-size:11.5px; color:#38bdf8; margin-bottom: 6px; border-bottom: 1px solid rgba(56,189,248,0.28); padding-bottom: 4px; display:flex; align-items:center; justify-content:space-between; gap:6px;">
+        <span><i class="fas fa-coins" style="color:#fb923c;"></i> INVESTMENT REQUEST</span>
+        <span class="order-status-pill ${reqBadgeClass}">${reqStatus}</span>
+      </div>
+      <div style="word-wrap: break-word; white-space: pre-wrap; font-size: 13px; line-height:1.45;">${message.content}</div>
+      ${reqDescHtml}
+      <div class="message-time">${time} IST ${tickHtml}</div>
+      ${reactionsHtml}
+    `;
+  } else if (message.type === 'command') {
+    messageDiv.className = `message-content-wrapper message user command-msg`;
+    messageDiv.innerHTML = `
+      ${innerReplyHtml}
+      <div style="font-weight: 800; font-size:12px; margin-bottom: 6px; opacity: 0.9; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 4px;"><i class="fas fa-file-contract"></i> OFFICIAL REQUEST</div>
+      <div style="word-wrap: break-word; white-space: pre-wrap; font-size: 13px;">${message.content}</div>
+      <div class="message-time">${time} IST ${tickHtml}</div>
+      ${reactionsHtml}
+    `;
+  } else if (message.type === 'auto-reply') {
+    messageDiv.className = `message-content-wrapper message admin auto-reply`;
+    
+    const calcHtml = message.isVideoCall
+      ? `<div class="calc-box">
+          <label style="font-size:12px;">Talk Time Required (Minutes):</label>
+          <input type="number" id="time-input-${message.id}" min="1" value="1">
+          <div class="calc-total">Total Amount: ₹<span id="total-price-${message.id}">${100 + (message.servicePrice || 0)}</span></div>
+          <div style="font-size:10px; opacity:0.8;">Base access: ₹100 + ₹${message.servicePrice || 0}/min</div>
+         </div>`
+      : `<div class="calc-total" style="margin:8px 0;">Amount to Pay: ₹${message.servicePrice || 0}</div>`;
+
+    if (message.isVideoCall) {
+      setTimeout(() => {
+        const inp = document.getElementById(`time-input-${message.id}`);
+        const tot = document.getElementById(`total-price-${message.id}`);
+        if (inp && tot) {
+          inp.addEventListener('input', (e) => {
+            const mins = parseInt(e.target.value) || 0;
+            tot.textContent = 100 + (mins * (message.servicePrice || 0));
+          });
+        }
+      }, 0);
+    }
+
+    const qrImageUrl = getEffectiveQrCodeUrl(message.qrCodeUrl, true);
+    const payLinkHtml = message.paymentLink
+      ? `<a href="${message.paymentLink}" target="_blank" class="auto-btn" style="background:#f59e0b; color:white; text-decoration:none; display:flex; margin: 10px 0 0 0; width: 100%; justify-content: center; box-sizing: border-box;"><i class="fas fa-bolt"></i> PAY INSTANTLY</a>`
+      : '';
+
+    const hasUtr = !!message.hasSubmittedUtr;
+    const hasScr = !!message.hasSubmittedScreenshot;
+    const bothSubmitted = hasUtr && hasScr;
+
+    const proofStatusBadgeHtml = (hasUtr || hasScr) ? `
+      <div style="margin-top:8px;padding:7px 9px;border-radius:8px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);font-size:11.5px;color:#a7f3d0;">
+        ${hasUtr ? `<div><b>UTR Recorded:</b> ${message.submittedUtr || 'Submitted'}</div>` : ''}
+        ${hasScr ? `<div><b>Screenshot Recorded:</b> ${message.proofFilename || 'Attached'}</div>` : ''}
+      </div>
+    ` : '';
+
+    messageDiv.innerHTML = `
+      ${innerReplyHtml}
+      <div class="auto-reply-title"><i class="fas fa-robot"></i> ${MAIN_PROFILE.name} AUTO-REPLY</div>
+      <div style="font-size: 13px;">Please complete the payment<br>for <b>${message.serviceName || MAIN_PROFILE.name}</b>.</div>
+      ${calcHtml}
+      <img src="${qrImageUrl}" class="auto-reply-qr message-image dynamic-rtdb-qr-img" data-use-default="true" alt="Payment QR" style="${qrImageUrl ? '' : 'display:none;'}" onclick="openClientPhotoGallery(['${qrImageUrl}'], 0)">
+      ${payLinkHtml}
+      ${proofStatusBadgeHtml}
+      <div class="auto-reply-actions">
+          <button class="auto-btn btn-download-qr dynamic-rtdb-qr-dl-btn" data-use-default="true" onclick="downloadQR('${qrImageUrl}')"><i class="fas fa-download"></i> QR</button>
+          <button class="auto-btn btn-submit-proof" ${bothSubmitted ? 'disabled style="background:gray;cursor:not-allowed;"' : `onclick="openSubmitProofModal('${message.serviceName}', '${message.id}')"`}><i class="fas fa-upload"></i> ${bothSubmitted ? 'PROOF SENT' : 'PROOF'}</button>
+      </div>
+      <div class="message-time">${time} IST</div>
+      ${reactionsHtml}
+    `;
+  } else {
+    messageDiv.className = `message-content-wrapper message ${message.sender}`;
+    const msgPhotos = extractMediaPhotos(message);
+    const msgVideo = extractMediaVideo(message);
+    const isImage = message.type === 'image' || msgPhotos.length > 0;
+    const isVideo = message.type === 'video' || !!msgVideo;
+
+    if (isImage || isVideo) {
+      const encodedPhotos = encodePhotosForAttr(msgPhotos);
+      const albumHtml = isImage ? renderTelegramPhotoAlbumHtml(msgPhotos, encodedPhotos) : '';
+      const videoHtml = isVideo ? renderTelegramVideoCardHtml(msgVideo) : '';
+      const captionRaw = message.caption || '';
+      const displayCaption = captionRaw
+        ? captionRaw.replace(/(https?:\/\/[^\s]+)/g, `<a href="$1" target="_blank" style="color:inherit; text-decoration:underline;">$1</a>`)
+        : '';
+      const captionHtml = displayCaption
+        ? `<div style="word-wrap: break-word; white-space: pre-wrap; margin-top: 4px;">${displayCaption}</div>`
+        : '';
+
+      messageDiv.innerHTML = `
+        ${innerReplyHtml}
+        ${profileHeaderHtml}
+        ${albumHtml}
+        ${videoHtml}
+        ${captionHtml}
+        <div class="message-time">${time} IST ${tickHtml}</div>
+        ${reactionsHtml}
+      `;
+    } else {
+      const emojiStats = getEmojiStats(message.content || '');
+      let extraClasses = '';
+      if (emojiStats.isOnly) {
+        extraClasses = ' emoji-only';
+        if (emojiStats.count === 1) extraClasses += ' emoji-size-1';
+        else if (emojiStats.count === 2) extraClasses += ' emoji-size-2';
+        else extraClasses += ' emoji-size-multi';
+      }
+
+      messageDiv.className += extraClasses;
+      const displayContent = (message.content || '').replace(/(https?:\/\/[^\s]+)/g, `<a href="$1" target="_blank" style="color:inherit; text-decoration:underline;">$1</a>`);
+
+      messageDiv.innerHTML = `
+        ${innerReplyHtml}
+        ${profileHeaderHtml}
+        <div style="word-wrap: break-word; white-space: pre-wrap;">${displayContent}</div>
+        <div class="message-time">${time} IST ${tickHtml}</div>
+        ${reactionsHtml}
+      `;
+    }
+  }
+
+  wrapperDiv.appendChild(messageDiv);
+  wrapperDiv.appendChild(swipeIcon);
+  attachBubbleInteractionHandlers(wrapperDiv, messageDiv, swipeIcon, message, isUser);
 
   return wrapperDiv;
 }
@@ -5732,7 +6228,7 @@ function loadMessages() {
   
   messagesRef.on('value', (snapshot) => {
     const fragment = document.createDocumentFragment();
-    const today = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    const today = formatIndianDateLong(Date.now());
     
     const dateDiv = document.createElement('div');
     dateDiv.className = 'chat-date';
@@ -5751,7 +6247,7 @@ function loadMessages() {
     const messages = Object.entries(messagesObj).map(([key, val]) => ({...val, id: key}));
     messages.sort((a, b) => a.timestamp - b.timestamp);
     latestMessagesList = messages;
-    recomputeUserHighestInvestedAmount();
+    recomputeUserOrderState();
 
     renderTelegramPinnedBar(messages);
     
@@ -5796,20 +6292,61 @@ function loadMessages() {
   });
 }
 
-// SEND NORMAL MESSAGE (OR OPEN INVESTMENT PLANS WHEN INPUT IS EMPTY, TELEGRAM-STYLE)
+// SEND NORMAL MESSAGE OR ATTACHED IMAGES (UP TO 5 IMAGES OF 5MB EACH)
 async function sendMessage(e) {
   if (e && e.preventDefault) e.preventDefault();
 
   if (isAccountBlocked) return showMessage('error', 'Blocked', 'Your account has been blocked.');
   if (isAccountSuspended) return showMessage('warning', 'Suspended', 'Your account is suspended.');
-  if (accountRestrictions.restrictText) return showMessage('error', 'Restricted', 'You are restricted from sending messages.');
+  if (accountRestrictions.restrictText && pendingChatImageAttachments.length === 0) {
+    return showMessage('error', 'Restricted', 'You are restricted from sending messages.');
+  }
 
   const message = messageInput.value.trim();
+  const attachedPhotos = pendingChatImageAttachments.map(item => item.base64);
+
   emojiKeyboard.classList.add('hidden');
   if (emojiBtnIcon) emojiBtnIcon.className = 'far fa-smile';
   emojiBtn.classList.remove('active-toggle');
   if (tgAttachPopover) tgAttachPopover.classList.add('hidden');
   
+  if (attachedPhotos.length > 0) {
+    if (accountRestrictions.restrictImage) {
+      return showMessage('error', 'Restricted', 'You are restricted from sending images.');
+    }
+    messageInput.value = '';
+    clearPendingChatImages();
+    autoResizeTelegramTextarea();
+    broadcastUserTyping(false);
+
+    try {
+      const messagesRef = database.ref(`chats/${currentUserKey}/messages`);
+      const newImgMsgData = {
+        sender: 'user',
+        type: 'image',
+        photos: attachedPhotos,
+        imageUrl: attachedPhotos[0],
+        content: attachedPhotos[0],
+        caption: message,
+        timestamp: Date.now(),
+        read: false
+      };
+
+      if (currentReplyToInfo) {
+        newImgMsgData.replyToId = currentReplyToInfo.id;
+        newImgMsgData.replyToText = currentReplyToInfo.text;
+        newImgMsgData.replyToSender = currentReplyToInfo.sender;
+        clearReplyTo();
+      }
+
+      await messagesRef.push(newImgMsgData);
+      playSound('photoSent');
+    } catch (error) {
+      showMessage('error', 'Send Failed', 'Unable to send attached images.');
+    }
+    return;
+  }
+
   if (message) {
     messageInput.value = '';
     autoResizeTelegramTextarea();
@@ -6083,9 +6620,13 @@ Object.assign(window, {
   openClientPhotoGalleryEncoded,
   openClientVideoPlayer,
   downloadQR,
+  copyUpiIdText,
+  handleRegistrationQrFileSelect,
   submitRegistrationForm,
   handleDedicatedProofFileSelect,
   submitDedicatedPaymentProof,
+  removePendingChatImage,
+  clearPendingChatImages,
   openAmountOptionsModal,
   openSubmitProofModal,
   clearReplyTo,
