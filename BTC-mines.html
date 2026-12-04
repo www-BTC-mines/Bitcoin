@@ -1723,6 +1723,71 @@
   color: #fca5a5;
 }
 
+/* 30-MINUTE COUNTDOWN TIMER BAR & EXPIRED / BLURRED QR & UPI PROTECTION */
+.payment-countdown-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.48);
+  color: #fde047;
+}
+
+.payment-countdown-bar.submitted {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(52, 211, 153, 0.55);
+  color: #6ee7b7;
+}
+
+.payment-countdown-bar.expired {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #fca5a5;
+}
+
+.qr-expired-blur-wrap {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.qr-expired-blur-wrap img {
+  filter: blur(14px) grayscale(0.85) brightness(0.45) !important;
+  pointer-events: none !important;
+  user-select: none !important;
+}
+
+.qr-expired-overlay-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: rgba(15, 23, 42, 0.55);
+  color: #fca5a5;
+  font-weight: 900;
+  font-size: 13px;
+  letter-spacing: 0.4px;
+  text-align: center;
+  padding: 12px;
+  pointer-events: none;
+}
+
+.upi-expired-blurred {
+  filter: blur(6px) !important;
+  opacity: 0.55 !important;
+  pointer-events: none !important;
+  user-select: none !important;
+}
+
 .status-desc-box {
   margin-top: 8px;
   padding: 8px 10px;
@@ -2542,7 +2607,7 @@
 
 .emoji-item:active { transform: scale(1.3); }
 
-/* FULL SCREEN PHOTO GALLERY MODAL (SLIDE LEFT / RIGHT, NO DOWNLOAD) */
+/* FULL SCREEN PHOTO GALLERY MODAL (SLIDE LEFT / RIGHT TO SCROLL PHOTOS, NO DOWNLOAD) */
 .fullscreen-modal {
   position: fixed;
   inset: 0;
@@ -2786,7 +2851,7 @@
     <div class="hero-pill"><i class="fas fa-shield-halved"></i>Verified,Safe,Secure</div>
     <h1>🙏 welcome 🙏</h1>
     <p>DEAR INVESTORS</p>
-    <div class="hero-subcopy">BTC-mines Daily Investment Earning Playform.</div>
+    <div class="hero-subcopy">BTC-mines Daily Investment Earning Platform.</div>
   </div>
 
   <div class="services-grid">
@@ -3147,7 +3212,7 @@
         <div class="tg-attach-circle" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);">
           <i class="fas fa-images"></i>
         </div>
-        <span>Photos (Max 5)</span>
+        <span>Add Images</span>
       </button>
       <button type="button" class="tg-attach-item" id="tgQuickPlansAttachBtn">
         <div class="tg-attach-circle" style="background:linear-gradient(135deg,#f59e0b,#ea580c);">
@@ -3235,6 +3300,11 @@ let userCompletedPlanIds = new Set();
 let hasIncompleteInvestmentOrder = false;
 let incompleteOrderReasonText = '';
 let investmentPlanModalMode = 'form'; // 'form' (select for registration input) | 'reinvest' (send invest request to admin)
+
+// 30-MINUTE COUNTDOWN TIMER CONSTANT FOR PAYMENT COLLECTION FORMS
+const PAYMENT_ORDER_EXPIRY_MS = 30 * 60 * 1000;
+let activePaymentCountdownInterval = null;
+const expiredOrdersSyncedSet = new Set();
 
 // DIRECT CHAT IMAGE ATTACHMENTS STATE (Up to 5 images of 5MB each)
 let pendingChatImageAttachments = [];
@@ -3629,20 +3699,125 @@ function getEffectiveQrCodeUrl(msgQrUrl, useDefaultFallback = true) {
   return '';
 }
 
+// 30-MINUTE PAYMENT ORDER TIMER & EXPIRATION HELPERS
+function getPaymentOrderStartTimestamp(message) {
+  if (!message) return 0;
+  return Number(message.qrAssignedAt || message.paymentAssignedAt || message.timestamp || 0);
+}
+
+function getPaymentOrderRemainingMs(message, nowMs = Date.now()) {
+  if (!message || message.proofSubmitted) return 0;
+  const st = String(message.orderStatus || '').toLowerCase();
+  if (st === 'expired' || st === 'declined' || st === 'failed' || st === 'confirmed' || st === 'success') return 0;
+
+  const isFirstOrd = message.isFirstOrder === true || message.orderNumber === 1;
+  const hasQr = !!getEffectiveQrCodeUrl(message.qrCodeUrl, isFirstOrd);
+  const hasUpi = !!(message.adminUpiId || message.paymentUpiId || '').trim();
+  if (!hasQr && !hasUpi) return PAYMENT_ORDER_EXPIRY_MS;
+
+  const startTs = getPaymentOrderStartTimestamp(message);
+  if (!startTs) return PAYMENT_ORDER_EXPIRY_MS;
+  return Math.max(0, (startTs + PAYMENT_ORDER_EXPIRY_MS) - nowMs);
+}
+
+function isPaymentOrderExpired(message, nowMs = Date.now()) {
+  if (!message || message.proofSubmitted) return false;
+  const st = String(message.orderStatus || '').toLowerCase();
+  if (st === 'expired') return true;
+  if (st === 'confirmed' || st === 'success' || st === 'declined' || st === 'failed') return false;
+
+  const isFirstOrd = message.isFirstOrder === true || message.orderNumber === 1;
+  const hasQr = !!getEffectiveQrCodeUrl(message.qrCodeUrl, isFirstOrd);
+  const hasUpi = !!(message.adminUpiId || message.paymentUpiId || '').trim();
+  if (!hasQr && !hasUpi) return false;
+
+  const startTs = getPaymentOrderStartTimestamp(message);
+  if (!startTs) return false;
+  return (nowMs - startTs) >= PAYMENT_ORDER_EXPIRY_MS;
+}
+
+function formatCountdownMmSs(ms) {
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
+}
+
+async function markPaymentOrderAsExpiredInDb(message) {
+  if (!message || !message.id || expiredOrdersSyncedSet.has(message.id)) return;
+  expiredOrdersSyncedSet.add(message.id);
+  try {
+    await database.ref(`chats/${currentUserKey}/messages/${message.id}`).update({
+      orderStatus: 'Expired',
+      expiredAt: Date.now()
+    });
+    if (message.requestChatMessageId) {
+      await database.ref(`chats/${currentUserKey}/messages/${message.requestChatMessageId}`).update({
+        orderStatus: 'Expired',
+        status: 'Expired'
+      });
+    }
+    if (message.investmentRequestId) {
+      await database.ref(`investment_requests/${message.investmentRequestId}`).update({
+        orderStatus: 'Expired',
+        status: 'Expired'
+      });
+    }
+  } catch (err) {
+    console.error('Error marking payment order expired:', err);
+  }
+}
+
+function startPaymentCountdownsTicker() {
+  if (activePaymentCountdownInterval) clearInterval(activePaymentCountdownInterval);
+  activePaymentCountdownInterval = setInterval(() => {
+    const now = Date.now();
+    let needsRerender = false;
+
+    (latestMessagesList || []).forEach((m) => {
+      if (!m || m.type !== 'dedicated_payment_form' || m.proofSubmitted) return;
+      const timerEl = document.getElementById(`pay_timer_${m.id}`);
+      const expiredNow = isPaymentOrderExpired(m, now);
+
+      if (expiredNow) {
+        if (String(m.orderStatus || '').toLowerCase() !== 'expired') {
+          markPaymentOrderAsExpiredInDb(m);
+          needsRerender = true;
+        }
+        if (timerEl && !timerEl.classList.contains('expired')) {
+          needsRerender = true;
+        }
+      } else if (timerEl) {
+        const rem = getPaymentOrderRemainingMs(m, now);
+        const clockSpan = timerEl.querySelector('.pay-timer-clock');
+        if (clockSpan) clockSpan.textContent = formatCountdownMmSs(rem);
+      }
+    });
+
+    if (needsRerender) {
+      recomputeUserOrderState();
+      loadMessages();
+    }
+  }, 1000);
+}
+
 function syncAllRenderedQrImages() {
   const defaultQrUrl = getEffectiveQrCodeUrl('', true);
   if (!defaultQrUrl) return;
   document.querySelectorAll('.dynamic-rtdb-qr-img[data-use-default="true"]').forEach((imgEl) => {
+    if (imgEl.dataset.expired === 'true') return;
     imgEl.src = defaultQrUrl;
     imgEl.style.display = 'block';
     imgEl.onclick = () => openClientPhotoGallery([defaultQrUrl], 0);
   });
   document.querySelectorAll('.dynamic-rtdb-qr-dl-btn[data-use-default="true"]').forEach((btnEl) => {
+    if (btnEl.dataset.expired === 'true') return;
     btnEl.onclick = () => downloadQR(defaultQrUrl);
   });
 }
 
-function copyUpiIdText(upiStr) {
+function copyUpiIdText(upiStr, isExpired = false) {
+  if (isExpired) return showMessage('error', 'Order Expired', 'This payment order has expired. Please request a new investment order.');
   const clean = String(upiStr || '').trim();
   if (!clean) return showMessage('warning', 'No UPI ID', 'UPI ID is not available to copy.');
   playSound('click');
@@ -3685,9 +3860,9 @@ function listenToAdminQrCode() {
 }
 
 // Evaluate Investment & Profit Return order statuses:
-// - Users cannot request another investment until existing investment & profit return orders are finalized
-//   (Investment Order Status: Confirmed or Declined; Profit Return Order Status: Success or Failed)
-// - If an investment is Declined or Profit Return is Failed, user CAN do that same plan again in the future
+// - Users can ALWAYS open and view the Plans Menu even when an order is pending/incomplete
+// - Users cannot submit a new investment request while an active/incomplete order exists
+// - Once an Investment Order is Confirmed/Declined/Expired (and any Profit Return is finalized), users can request again
 function recomputeUserOrderState() {
   const completedAmts = new Set();
   const completedIds = new Set();
@@ -3701,15 +3876,29 @@ function recomputeUserOrderState() {
     activeReason = 'Please complete and submit your Investor Registration Form first.';
   }
 
+  // Track which investment_request messages already have a Payment Collection Form sent by Admin
+  const acceptedRequestMsgIds = new Set();
+  const acceptedRequestPlanAmounts = new Set();
+  messages.forEach((m) => {
+    if (m && m.type === 'dedicated_payment_form') {
+      if (m.requestChatMessageId) acceptedRequestMsgIds.add(String(m.requestChatMessageId));
+      const pAmt = parseFloat(m.payableAmount || 0);
+      if (!isNaN(pAmt) && pAmt > 0) acceptedRequestPlanAmounts.add(pAmt);
+    }
+  });
+
   messages.forEach((m) => {
     if (!m) return;
 
     if (m.type === 'investment_request') {
-      const reqSt = String(m.orderStatus || m.status || 'Verifying').toLowerCase();
-      if (reqSt !== 'confirmed' && reqSt !== 'declined' && reqSt !== 'cancelled' && reqSt !== 'rejected') {
-        hasActiveOrder = true;
-        if (!activeReason) {
-          activeReason = `Your investment request of ₹${Number(m.requestedInvestAmount || 0).toLocaleString('en-IN')} is currently "${m.orderStatus || 'Verifying'}". Complete it before starting a new investment.`;
+      const rawSt = String(m.orderStatus || m.status || 'Waiting......').toLowerCase();
+      const isAcceptedByForm = acceptedRequestMsgIds.has(String(m.id)) || rawSt === 'accepted✓' || rawSt === 'accepted';
+      if (rawSt !== 'confirmed' && rawSt !== 'declined' && rawSt !== 'cancelled' && rawSt !== 'rejected' && rawSt !== 'expired') {
+        if (!isAcceptedByForm) {
+          hasActiveOrder = true;
+          if (!activeReason) {
+            activeReason = `Your investment request of ₹${Number(m.requestedInvestAmount || 0).toLocaleString('en-IN')} is currently "Waiting......". Please wait for confirmation before requesting another order.`;
+          }
         }
       }
     }
@@ -3717,18 +3906,19 @@ function recomputeUserOrderState() {
     if (m.type === 'dedicated_payment_form') {
       const amt = parseFloat(m.payableAmount || 0);
       const pid = String(m.planId || '');
-      const ordSt = String(m.orderStatus || (m.proofSubmitted ? 'Verifying' : 'Verifying')).toLowerCase();
+      const expiredNow = isPaymentOrderExpired(m);
+      const ordSt = expiredNow ? 'expired' : String(m.orderStatus || (m.proofSubmitted ? 'Verifying' : 'Pending')).toLowerCase();
 
       if (ordSt === 'confirmed') {
         if (!isNaN(amt) && amt > 0) completedAmts.add(amt);
         if (pid) completedIds.add(pid);
-      } else if (ordSt === 'declined' || ordSt === 'failed') {
-        // Declined/Failed investment does NOT lock the plan; user can re-attempt the same plan in future
+      } else if (ordSt === 'declined' || ordSt === 'failed' || ordSt === 'expired') {
+        // Declined/Failed/Expired investment does NOT lock the user or plan; user can re-request the plan again
       } else {
-        // Verifying or Processing (or awaiting proof) -> incomplete investment order
+        // Pending / Verifying / Processing -> incomplete investment order
         hasActiveOrder = true;
         if (!activeReason) {
-          activeReason = `Your Investment Order (₹${Number(amt).toLocaleString('en-IN')}) is currently "${m.orderStatus || 'Verifying'}". Please wait until it is finalized.`;
+          activeReason = `Your Investment Order (₹${Number(amt).toLocaleString('en-IN')}) is currently "${m.orderStatus || 'Pending'}". Please complete it before requesting another investment.`;
         }
       }
     }
@@ -3768,23 +3958,33 @@ function recomputeUserOrderState() {
 function listenToUserInvestmentHistory() {
   database.ref('investment_requests').orderByChild('userId').equalTo(currentUserKey).on('value', (snap) => {
     const val = snap.val();
-    let pendingFound = false;
+    let waitingFound = false;
     if (val && typeof val === 'object') {
       Object.values(val).forEach((item) => {
         if (!item) return;
-        const st = String(item.orderStatus || item.status || 'Verifying').toLowerCase();
-        if (st !== 'confirmed' && st !== 'declined' && st !== 'success' && st !== 'failed' && st !== 'cancelled' && st !== 'rejected') {
-          pendingFound = true;
+        const st = String(item.orderStatus || item.status || 'Waiting......').toLowerCase();
+        // Only treat as pending request if it has not yet been accepted/converted into a payment form or finalized
+        if (
+          st !== 'accepted✓' &&
+          st !== 'accepted' &&
+          st !== 'confirmed' &&
+          st !== 'declined' &&
+          st !== 'success' &&
+          st !== 'failed' &&
+          st !== 'expired' &&
+          st !== 'cancelled' &&
+          st !== 'rejected'
+        ) {
+          waitingFound = true;
         }
       });
     }
-    if (pendingFound) {
+    recomputeUserOrderState();
+    if (waitingFound && !hasIncompleteInvestmentOrder) {
       hasIncompleteInvestmentOrder = true;
       if (!incompleteOrderReasonText) {
         incompleteOrderReasonText = 'You already have an incomplete investment order in progress. Please wait until it is finalized.';
       }
-    } else {
-      recomputeUserOrderState();
     }
     if (amountOptionsModal && amountOptionsModal.classList.contains('active')) {
       populateAmountOptionsModal();
@@ -4793,15 +4993,18 @@ async function autoCatchIP() {
   }
 }
 
-// USER TYPING STATUS SYNC FOR ADMIN
+// USER TYPING STATUS SYNC FOR ADMIN (Does NOT overwrite lastActive unless actively interacting)
 function broadcastUserTyping(typingState) {
   if (!currentUserKey || isAccountBlocked || isAccountSuspended) return;
-  database.ref(`users/${currentUserKey}`).update({
+  const updates = {
     isTyping: !!typingState,
     typingAt: typingState ? Date.now() : null,
-    lastActive: Date.now(),
     isOnline: true
-  }).catch(() => {});
+  };
+  if (typingState) {
+    updates.lastActive = firebase.database.ServerValue.TIMESTAMP;
+  }
+  database.ref(`users/${currentUserKey}`).update(updates).catch(() => {});
 }
 
 function handleUserTypingActivity() {
@@ -4926,7 +5129,7 @@ async function sendInvestmentPlanRequestToAdmin(tier) {
       upiId: profile.upiId || '',
       userQrCode: profile.userQrCode || '',
       phone: profile.phone || '',
-      orderStatus: 'Verifying',
+      orderStatus: 'Waiting......',
       statusDescription: '',
       timestamp: now,
       read: false
@@ -4944,11 +5147,16 @@ async function sendInvestmentPlanRequestToAdmin(tier) {
       planTitle: tier.title || '',
       investAmount: tier.invest,
       profitAmount: tier.profit,
-      status: 'Verifying',
-      orderStatus: 'Verifying',
+      status: 'Waiting......',
+      orderStatus: 'Waiting......',
       statusDescription: '',
       timestamp: now
     });
+
+    await database.ref(`users/${currentUserKey}`).update({
+      lastActive: firebase.database.ServerValue.TIMESTAMP,
+      isOnline: true
+    }).catch(() => {});
 
     hasIncompleteInvestmentOrder = true;
     playSound('textSent');
@@ -4967,7 +5175,11 @@ function populateAmountOptionsModal() {
 
   if (amountOptionsSubtitle) {
     if (investmentPlanModalMode === 'reinvest') {
-      amountOptionsSubtitle.innerHTML = `<span style="color:#fb923c;font-weight:700;">Select a Plan</span> to send an <span style="color:#38bdf8;font-weight:700;">Investment Request</span> to ${MAIN_PROFILE.name}`;
+      if (hasIncompleteInvestmentOrder) {
+        amountOptionsSubtitle.innerHTML = `<span style="color:#fbbf24;font-weight:700;"><i class="fas fa-lock"></i> View Only:</span> Complete your active order before requesting a new plan.`;
+      } else {
+        amountOptionsSubtitle.innerHTML = `<span style="color:#fb923c;font-weight:700;">Select a Plan</span> to send an <span style="color:#38bdf8;font-weight:700;">Investment Request</span> to ${MAIN_PROFILE.name}`;
+      }
     } else {
       amountOptionsSubtitle.innerHTML = `<span style="color:#fb923c;font-weight:700;">Invest Amount</span> &amp; <span style="color:#22c55e;font-weight:700;">Expected Profit</span> — Choose a Plan`;
     }
@@ -4988,14 +5200,17 @@ function populateAmountOptionsModal() {
 
   plans.forEach((tier, idx) => {
     const isPlanCompleted = (tier.id && userCompletedPlanIds.has(String(tier.id))) || userCompletedPlanAmounts.has(tier.invest);
-    const isPlanDisabled = isPlanCompleted;
+    const isBlockedByPending = (investmentPlanModalMode === 'reinvest' && hasIncompleteInvestmentOrder);
+    const isPlanDisabled = isPlanCompleted || isBlockedByPending;
     const card = document.createElement('button');
     card.type = 'button';
     card.className = `amount-tier-card${isPlanDisabled ? ' disabled-plan' : ''}`;
     card.disabled = isPlanDisabled;
     card.id = `amount-tier-${tier.id || idx + 1}`;
     const titleHtml = tier.title ? `<span class="amount-tier-plan-name">${tier.title}</span>` : '';
-    const lockedTagHtml = isPlanDisabled ? `<span class="amount-tier-locked-tag"><i class="fas fa-check-circle"></i> Completed</span>` : '';
+    const lockedTagHtml = isPlanCompleted
+      ? `<span class="amount-tier-locked-tag"><i class="fas fa-check-circle"></i> Completed</span>`
+      : (isBlockedByPending ? `<span class="amount-tier-locked-tag"><i class="fas fa-clock"></i> Active Order</span>` : '');
     card.innerHTML = `
       ${titleHtml}
       <span class="amount-tier-invest-label">Invest Amount</span>
@@ -5007,7 +5222,12 @@ function populateAmountOptionsModal() {
     `;
 
     card.addEventListener('click', async () => {
-      if (isPlanDisabled) return;
+      if (isPlanDisabled) {
+        if (isBlockedByPending) {
+          showMessage('warning', 'Order In Progress', incompleteOrderReasonText || 'You already have an incomplete order in progress.');
+        }
+        return;
+      }
       playSound('click');
       amountOptionsModal.classList.remove('active');
 
@@ -5038,9 +5258,6 @@ function openAmountOptionsModal(inputElementId) {
 
 function openReinvestPlansModal() {
   playSound('click');
-  if (hasIncompleteInvestmentOrder) {
-    return showMessage('warning', 'Order In Progress', incompleteOrderReasonText || 'You cannot request another investment until your current order is finalized.');
-  }
   investmentPlanModalMode = 'reinvest';
   activeAmountTargetInputId = null;
   populateAmountOptionsModal();
@@ -5078,6 +5295,15 @@ async function ensureOnboardingFormExists() {
   }
 }
 
+// RECORD ACTUAL USER ACTIVITY & ACCURATE LAST SEEN TIMESTAMP (NEVER TRIGGERED BY ADMIN MESSAGES)
+function recordActualUserLastSeen() {
+  if (!currentUserKey) return;
+  database.ref(`users/${currentUserKey}`).update({
+    lastActive: firebase.database.ServerValue.TIMESTAMP,
+    isOnline: document.visibilityState === 'visible'
+  }).catch(() => {});
+}
+
 // AUTO SIGNIN & SYNC (Zero Manual Input, Device = Identity)
 async function autoSignInDevice() {
   try {
@@ -5095,8 +5321,34 @@ async function autoSignInDevice() {
           userStatusRef.onDisconnect().set(false);
           userTypingRef.onDisconnect().set(false);
           userLastActiveRef.onDisconnect().set(firebase.database.ServerValue.TIMESTAMP);
-          userStatusRef.set(true);
+          if (document.visibilityState === 'visible') {
+            userStatusRef.set(true);
+            userLastActiveRef.set(firebase.database.ServerValue.TIMESTAMP);
+          }
         }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          database.ref(`users/${currentUserKey}`).update({
+            isOnline: true,
+            lastActive: firebase.database.ServerValue.TIMESTAMP
+          }).catch(() => {});
+        } else {
+          database.ref(`users/${currentUserKey}`).update({
+            isOnline: false,
+            isTyping: false,
+            lastActive: firebase.database.ServerValue.TIMESTAMP
+          }).catch(() => {});
+        }
+      });
+
+      window.addEventListener('pagehide', () => {
+        database.ref(`users/${currentUserKey}`).update({
+          isOnline: false,
+          isTyping: false,
+          lastActive: firebase.database.ServerValue.TIMESTAMP
+        }).catch(() => {});
       });
 
       listenToUserAndAdminStatus();
@@ -5108,8 +5360,8 @@ async function autoSignInDevice() {
         deviceId: currentUserKey,
         ipAddress: userIpAddress,
         isTyping: false,
-        createdAt: Date.now(),
-        lastActive: Date.now(),
+        createdAt: firebase.database.ServerValue.TIMESTAMP,
+        lastActive: firebase.database.ServerValue.TIMESTAMP,
         isOnline: true,
         isBlocked: false,
         isSuspended: false
@@ -5119,7 +5371,7 @@ async function autoSignInDevice() {
       await userRef.update({
         deviceId: currentUserKey,
         ipAddress: userIpAddress,
-        lastActive: Date.now(),
+        lastActive: firebase.database.ServerValue.TIMESTAMP,
         isOnline: true
       });
       const existingMsgsSnap = await database.ref(`chats/${currentUserKey}/messages`).once('value');
@@ -5207,7 +5459,7 @@ function renderTelegramPinnedBar(messages) {
   `).join('') + `</div>`;
 
   const activePhotos = extractMediaPhotos(activePin);
-  const thumbHtml = activePhotos.length > 0
+  const thumbUrl = activePhotos.length > 0
     ? `<img src="${activePhotos[0]}" class="tg-pinned-thumb" alt="Pinned" oncontextmenu="return false;" draggable="false">`
     : ((activePin.type === 'dedicated_payment_form' && activePin.proofScreenshot)
       ? `<img src="${activePin.proofScreenshot}" class="tg-pinned-thumb" alt="Proof" oncontextmenu="return false;" draggable="false">`
@@ -5359,7 +5611,7 @@ async function submitRegistrationForm(e, formMsgId) {
 
     await database.ref(`users/${currentUserKey}`).update({
       investorProfile: formRecord,
-      lastActive: Date.now()
+      lastActive: firebase.database.ServerValue.TIMESTAMP
     });
 
     // Only the FIRST Investment Order is created automatically with the Default QR code;
@@ -5380,6 +5632,7 @@ async function submitRegistrationForm(e, formMsgId) {
       userQrCode: userQrBase64,
       adminUpiId: '',
       qrCodeUrl: getEffectiveQrCodeUrl('', true),
+      qrAssignedAt: now,
       investorName: name,
       phone: phone,
       orderStatus: 'Verifying',
@@ -5441,6 +5694,11 @@ async function submitDedicatedPaymentProof(paymentMsgId) {
     return showMessage('info', 'Already Submitted', 'This form is locked.');
   }
 
+  if (isPaymentOrderExpired(currentMsg)) {
+    await markPaymentOrderAsExpiredInDb(currentMsg);
+    return showMessage('error', 'Order Expired', 'The 30-minute payment window has expired. Please request the investment order again.');
+  }
+
   const utrInput = document.getElementById(`ded_proof_utr_${paymentMsgId}`);
   const utrVal = (utrInput?.value || '').trim();
   if (!/^\d{12}$/.test(utrVal)) {
@@ -5477,6 +5735,11 @@ async function submitDedicatedPaymentProof(paymentMsgId) {
       submittedAt: Date.now()
     });
 
+    await database.ref(`users/${currentUserKey}`).update({
+      lastActive: firebase.database.ServerValue.TIMESTAMP,
+      isOnline: true
+    }).catch(() => {});
+
     playSound('photoSent');
     showMessage('success', 'Proof Submitted', 'Screenshot & UTR recorded inside the form.');
   } catch (err) {
@@ -5487,9 +5750,9 @@ async function submitDedicatedPaymentProof(paymentMsgId) {
 
 function getOrderStatusBadgeClass(statusStr) {
   const s = String(statusStr || '').toLowerCase();
-  if (s === 'confirmed') return 'status-confirmed';
+  if (s === 'confirmed' || s === 'accepted✓' || s === 'accepted') return 'status-confirmed';
   if (s === 'success') return 'status-success';
-  if (s === 'declined') return 'status-declined';
+  if (s === 'declined' || s === 'expired') return 'status-declined';
   if (s === 'failed') return 'status-failed';
   if (s === 'processing') return 'status-processing';
   return 'status-verifying';
@@ -5605,40 +5868,101 @@ function renderDedicatedPaymentFormBubble(message) {
   const isFirstOrd = message.isFirstOrder === true || message.orderNumber === 1;
   const qrImageUrl = getEffectiveQrCodeUrl(message.qrCodeUrl, isFirstOrd);
   const paymentUpiId = (message.adminUpiId || message.paymentUpiId || '').trim();
-  const orderStatusText = message.orderStatus || 'Verifying';
+  const expiredNow = isPaymentOrderExpired(message);
+
+  if (expiredNow && !isProofSubmitted && String(message.orderStatus || '').toLowerCase() !== 'expired') {
+    markPaymentOrderAsExpiredInDb(message);
+  }
+
+  const orderStatusText = expiredNow ? 'Expired' : (message.orderStatus || 'Verifying');
   const statusBadgeClass = getOrderStatusBadgeClass(orderStatusText);
   const statusDesc = (message.statusDescription || '').trim();
+
+  // 30-Minute Countdown Banner HTML
+  let countdownHtml = '';
+  if (isProofSubmitted) {
+    countdownHtml = `
+      <div class="payment-countdown-bar submitted" id="pay_timer_${message.id}">
+        <span><i class="fas fa-check-double"></i> Payment Proof Status</span>
+        <span>Submitted✓✓</span>
+      </div>
+    `;
+  } else if (expiredNow) {
+    countdownHtml = `
+      <div class="payment-countdown-bar expired" id="pay_timer_${message.id}">
+        <span><i class="fas fa-hourglass-end"></i> Payment Window</span>
+        <span>Expired</span>
+      </div>
+    `;
+  } else if (qrImageUrl || paymentUpiId) {
+    const remainingMs = getPaymentOrderRemainingMs(message);
+    countdownHtml = `
+      <div class="payment-countdown-bar" id="pay_timer_${message.id}">
+        <span><i class="fas fa-stopwatch"></i> Time Left to Submit Proof:</span>
+        <span class="pay-timer-clock" style="font-family:monospace;font-size:13px;">${formatCountdownMmSs(remainingMs)}</span>
+      </div>
+    `;
+  }
 
   const statusDescHtml = statusDesc
     ? `<div class="status-desc-box"><b style="color:#38bdf8;">Admin Status Note:</b> ${statusDesc}</div>`
     : '';
 
   const adminUpiCopyHtml = paymentUpiId
-    ? `<div class="upi-copy-strip">
-         <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;">
-           <span style="font-size:10.5px;color:#7dd3fc;display:block;font-weight:700;">Pay to UPI ID:</span>
-           <b style="font-family:monospace;font-size:13px;color:#ffffff;">${paymentUpiId}</b>
-         </div>
-         <button type="button" class="auto-btn" style="flex:0 0 auto;padding:7px 11px;background:#0ea5e9;color:#ffffff;border-radius:8px;" onclick="copyUpiIdText('${paymentUpiId.replace(/'/g, "\\'")}')">
-           <i class="fas fa-copy"></i> Copy UPI
-         </button>
-       </div>`
+    ? (expiredNow && !isProofSubmitted
+      ? `<div class="upi-copy-strip">
+           <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;">
+             <span style="font-size:10.5px;color:#fca5a5;display:block;font-weight:700;">Pay to UPI ID (Expired):</span>
+             <b class="upi-expired-blurred" style="font-family:monospace;font-size:13px;color:#ffffff;">••••••••@upi</b>
+           </div>
+           <button type="button" class="auto-btn" disabled style="flex:0 0 auto;padding:7px 11px;background:#475569;color:#cbd5e1;border-radius:8px;cursor:not-allowed;">
+             <i class="fas fa-ban"></i> Expired
+           </button>
+         </div>`
+      : `<div class="upi-copy-strip">
+           <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;">
+             <span style="font-size:10.5px;color:#7dd3fc;display:block;font-weight:700;">Pay to UPI ID:</span>
+             <b style="font-family:monospace;font-size:13px;color:#ffffff;">${paymentUpiId}</b>
+           </div>
+           <button type="button" class="auto-btn" style="flex:0 0 auto;padding:7px 11px;background:#0ea5e9;color:#ffffff;border-radius:8px;" onclick="copyUpiIdText('${paymentUpiId.replace(/'/g, "\\'")}', false)">
+             <i class="fas fa-copy"></i> Copy UPI
+           </button>
+         </div>`)
     : '';
 
   const qrSectionHtml = qrImageUrl
-    ? `<img src="${qrImageUrl}" class="auto-reply-qr message-image dynamic-rtdb-qr-img" data-use-default="${isFirstOrd ? 'true' : 'false'}" alt="Payment QR" onclick="openClientPhotoGallery(['${qrImageUrl}'], 0)">
-       <div class="auto-reply-actions" style="margin-top:6px;">
-         <button type="button" class="auto-btn btn-download-qr dynamic-rtdb-qr-dl-btn" data-use-default="${isFirstOrd ? 'true' : 'false'}" onclick="downloadQR('${qrImageUrl}')"><i class="fas fa-download"></i> Download QR</button>
-       </div>`
-    : (!paymentUpiId ? `<div style="padding:10px;border-radius:10px;background:rgba(15,23,42,0.65);border:1px dashed rgba(125,211,252,0.4);font-size:12px;color:#bae6fd;margin:6px 0;"><i class="fas fa-clock"></i> Waiting for Admin to assign QR Code / UPI ID for this order...</div>` : '');
+    ? (expiredNow && !isProofSubmitted
+      ? `<div class="qr-expired-blur-wrap">
+           <img src="${qrImageUrl}" class="auto-reply-qr message-image dynamic-rtdb-qr-img" data-use-default="${isFirstOrd ? 'true' : 'false'}" data-expired="true" alt="Expired QR" oncontextmenu="return false;" draggable="false">
+           <div class="qr-expired-overlay-label">
+             <i class="fas fa-lock" style="font-size:20px;color:#f87171;"></i>
+             <span>QR Code Expired &amp; Blurred</span>
+             <span style="font-size:11px;font-weight:600;color:#e2e8f0;">30-minute window ended</span>
+           </div>
+         </div>
+         <div class="auto-reply-actions" style="margin-top:6px;">
+           <button type="button" class="auto-btn btn-download-qr dynamic-rtdb-qr-dl-btn" data-use-default="${isFirstOrd ? 'true' : 'false'}" data-expired="true" disabled style="background:#475569;color:#cbd5e1;cursor:not-allowed;"><i class="fas fa-ban"></i> QR Expired</button>
+         </div>`
+      : `<img src="${qrImageUrl}" class="auto-reply-qr message-image dynamic-rtdb-qr-img" data-use-default="${isFirstOrd ? 'true' : 'false'}" data-expired="false" alt="Payment QR" onclick="openClientPhotoGallery(['${qrImageUrl}'], 0)">
+         <div class="auto-reply-actions" style="margin-top:6px;">
+           <button type="button" class="auto-btn btn-download-qr dynamic-rtdb-qr-dl-btn" data-use-default="${isFirstOrd ? 'true' : 'false'}" data-expired="false" onclick="downloadQR('${qrImageUrl}')"><i class="fas fa-download"></i> Download QR</button>
+         </div>`)
+    : (!paymentUpiId ? `<div style="padding:10px;border-radius:10px;background:rgba(15,23,42,0.65);border:1px dashed rgba(125,211,252,0.4);font-size:12px;color:#bae6fd;margin:6px 0;"><i class="fas fa-clock"></i> Waiting for System to assign QR Code / UPI ID for this order...</div>` : '');
 
   let proofSectionHtml = '';
   if (isProofSubmitted) {
     proofSectionHtml = `
       ${message.proofScreenshot ? `<img src="${message.proofScreenshot}" class="dedicated-proof-preview" alt="Submitted Proof" oncontextmenu="return false;" draggable="false" onclick="openClientPhotoGallery(['${message.proofScreenshot}'], 0)">` : ''}
       <div class="onboarding-locked-banner" style="flex-direction:column;align-items:flex-start;gap:4px;">
-        <div><i class="fas fa-lock"></i> <b>Payment Proof Submitted</b> (${message.proofFilename || 'Screenshot'})</div>
+        <div><i class="fas fa-lock"></i> <b>Payment Proof Submitted✓✓</b> (${message.proofFilename || 'Screenshot'})</div>
         ${message.utrCode ? `<div><i class="fas fa-hashtag"></i> <b>UTR Code:</b> <span style="font-family:monospace;">${message.utrCode}</span></div>` : ''}
+      </div>
+    `;
+  } else if (expiredNow) {
+    proofSectionHtml = `
+      <div style="margin-top:10px;padding:11px;border-radius:12px;background:rgba(239,68,68,0.16);border:1px solid rgba(248,113,113,0.48);color:#fecaca;font-size:12px;line-height:1.45;">
+        <div style="font-weight:800;color:#f87171;margin-bottom:3px;"><i class="fas fa-exclamation-triangle"></i> Order Expired / Invalid</div>
+        You did not submit the payment proof within 30 minutes. This order is now expired. Please request the investment order again from the Investment Plans menu.
       </div>
     `;
   } else {
@@ -5654,7 +5978,7 @@ function renderDedicatedPaymentFormBubble(message) {
         <input type="file" id="ded_proof_file_${message.id}" accept="image/*" style="width:100%; font-size:12px; color:#e2e8f0;" onchange="handleDedicatedProofFileSelect(event, '${message.id}')">
         <img id="ded_proof_preview_${message.id}" class="dedicated-proof-preview hidden" alt="Proof Preview" oncontextmenu="return false;" draggable="false">
         <button type="button" class="onboarding-submit-btn" style="background: linear-gradient(90deg, #0ea5e9, #10b981); margin-top:10px;" onclick="submitDedicatedPaymentProof('${message.id}')">
-          <i class="fas fa-cloud-upload-alt"></i> Submit Screenshot &amp; UTR Proof
+          <i class="fas fa-cloud-upload-alt"></i> Submit
         </button>
       </div>
     `;
@@ -5665,6 +5989,7 @@ function renderDedicatedPaymentFormBubble(message) {
       <span class="onboarding-form-badge" style="background: linear-gradient(90deg, #0284c7, #10b981);"><i class="fas fa-credit-card"></i> Investment Order</span>
       <span class="order-status-pill ${statusBadgeClass}">${orderStatusText}</span>
     </div>
+    ${countdownHtml}
     <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#bae6fd;margin-bottom:4px;">
       <span>Investor: <b>${message.investorName || 'Investor'}</b></span>
       <span>${time} IST</span>
@@ -5754,8 +6079,11 @@ sendProofBtn.addEventListener('click', async () => {
   reader.readAsDataURL(file);
 });
 
-// ONLY PAYMENT QR CODE DOWNLOAD IS ALLOWED
-function downloadQR(customQrUrl) {
+// ONLY PAYMENT QR CODE DOWNLOAD IS ALLOWED (BLOCKED IF EXPIRED)
+function downloadQR(customQrUrl, isExpired = false) {
+  if (isExpired) {
+    return showMessage('error', 'QR Expired', 'This QR code has expired after 30 minutes and can no longer be downloaded.');
+  }
   const targetUrl = getEffectiveQrCodeUrl(customQrUrl, true);
   if (!targetUrl) {
     return showMessage('warning', 'QR Unavailable', 'QR code has not been configured by Admin yet.');
@@ -6084,7 +6412,17 @@ function renderMessage(message) {
   }
 
   if (message.type === 'investment_request') {
-    const reqStatus = message.orderStatus || message.status || 'Verifying';
+    const hasMatchingPaymentForm = (latestMessagesList || []).some(
+      m => m && m.type === 'dedicated_payment_form' && (
+        (m.requestChatMessageId && String(m.requestChatMessageId) === String(message.id)) ||
+        (!m.isFirstOrder && m.orderNumber !== 1 && Number(m.payableAmount || 0) === Number(message.requestedInvestAmount || 0) && (m.timestamp || 0) >= (message.timestamp || 0))
+      )
+    );
+    let rawReqStatus = message.orderStatus || message.status || 'Waiting......';
+    if (String(rawReqStatus).toLowerCase() === 'verifying' || String(rawReqStatus).toLowerCase() === 'pending') {
+      rawReqStatus = 'Waiting......';
+    }
+    const reqStatus = hasMatchingPaymentForm ? 'Accepted✓' : rawReqStatus;
     const reqBadgeClass = getOrderStatusBadgeClass(reqStatus);
     const reqDescHtml = message.statusDescription ? `<div class="status-desc-box" style="margin-top:6px;"><b>Admin Note:</b> ${message.statusDescription}</div>` : '';
     messageDiv.className = `message-content-wrapper message user invest-request-bubble`;
@@ -6265,6 +6603,27 @@ function loadMessages() {
         needsUpdate = true;
       }
 
+      // When Admin sends a dedicated_payment_form for an investment_request, automatically mark that investment_request as Accepted✓
+      if (message.type === 'dedicated_payment_form' && !message.isFirstOrder && message.orderNumber !== 1) {
+        const linkedReq = messages.find(
+          r => r && r.type === 'investment_request' && (
+            (message.requestChatMessageId && String(r.id) === String(message.requestChatMessageId)) ||
+            (Number(r.requestedInvestAmount || 0) === Number(message.payableAmount || 0) && (r.timestamp || 0) <= (message.timestamp || 0) && String(r.orderStatus || '').toLowerCase() !== 'accepted✓')
+          )
+        );
+        if (linkedReq && String(linkedReq.orderStatus || '').toLowerCase() !== 'accepted✓') {
+          updates[`${linkedReq.id}/orderStatus`] = 'Accepted✓';
+          updates[`${linkedReq.id}/status`] = 'Accepted✓';
+          needsUpdate = true;
+        }
+        // Record exact timestamp when QR/UPI was assigned so 30-min countdown starts accurately
+        const hasQrOrUpi = !!getEffectiveQrCodeUrl(message.qrCodeUrl, false) || !!(message.adminUpiId || message.paymentUpiId || '').trim();
+        if (hasQrOrUpi && !message.qrAssignedAt) {
+          updates[`${message.id}/qrAssignedAt`] = message.timestamp || Date.now();
+          needsUpdate = true;
+        }
+      }
+
       if (isNewMessage && message.sender === 'admin' && !soundPlayedThisRender && message.type !== 'registration_form') {
         if (message.type === 'pin_event') playSound('click');
         else if (message.type === 'image' || message.type === 'video') playSound('photoReceive');
@@ -6340,6 +6699,7 @@ async function sendMessage(e) {
       }
 
       await messagesRef.push(newImgMsgData);
+      recordActualUserLastSeen();
       playSound('photoSent');
     } catch (error) {
       showMessage('error', 'Send Failed', 'Unable to send attached images.');
@@ -6370,6 +6730,7 @@ async function sendMessage(e) {
       }
 
       await messagesRef.push(newMsgData);
+      recordActualUserLastSeen();
       playSound('textSent');
     } catch (error) { 
       showMessage('error', 'Send Failed', 'Unable to send message.'); 
@@ -6608,6 +6969,7 @@ async function initApp() {
   listenToUserInvestmentHistory();
   listenToInvestmentPlans();
   listenToChannelData();
+  startPaymentCountdownsTicker();
   syncPrivateChatMuteUI();
   updateTelegramComposerActionState();
   database.ref('admin_status/isOnline').on('value', (snapshot) => { 
