@@ -3876,14 +3876,10 @@ function recomputeUserOrderState() {
     activeReason = 'Please complete and submit your Investor Registration Form first.';
   }
 
-  // Track which investment_request messages already have a Payment Collection Form sent by Admin
   const acceptedRequestMsgIds = new Set();
-  const acceptedRequestPlanAmounts = new Set();
   messages.forEach((m) => {
     if (m && m.type === 'dedicated_payment_form') {
       if (m.requestChatMessageId) acceptedRequestMsgIds.add(String(m.requestChatMessageId));
-      const pAmt = parseFloat(m.payableAmount || 0);
-      if (!isNaN(pAmt) && pAmt > 0) acceptedRequestPlanAmounts.add(pAmt);
     }
   });
 
@@ -3932,11 +3928,9 @@ function recomputeUserOrderState() {
         if (!isNaN(amt) && amt > 0) completedAmts.add(amt);
         if (pid) completedIds.add(pid);
       } else if (prSt === 'failed') {
-        // If profit return failed, remove from completed lock so user can retry that plan if desired
         if (!isNaN(amt) && amt > 0) completedAmts.delete(amt);
         if (pid) completedIds.delete(pid);
       } else {
-        // Processing -> incomplete profit return order
         hasActiveOrder = true;
         if (!activeReason) {
           activeReason = `Your Profit Return Order (+₹${Number(m.profitAmount || 0).toLocaleString('en-IN')}) is currently "${m.profitStatus || 'Processing'}". Please wait until it finishes.`;
@@ -3963,7 +3957,6 @@ function listenToUserInvestmentHistory() {
       Object.values(val).forEach((item) => {
         if (!item) return;
         const st = String(item.orderStatus || item.status || 'Waiting......').toLowerCase();
-        // Only treat as pending request if it has not yet been accepted/converted into a payment form or finalized
         if (
           st !== 'accepted✓' &&
           st !== 'accepted' &&
@@ -5460,10 +5453,13 @@ function renderTelegramPinnedBar(messages) {
 
   const activePhotos = extractMediaPhotos(activePin);
   const thumbUrl = activePhotos.length > 0
-    ? `<img src="${activePhotos[0]}" class="tg-pinned-thumb" alt="Pinned" oncontextmenu="return false;" draggable="false">`
+    ? activePhotos[0]
     : ((activePin.type === 'dedicated_payment_form' && activePin.proofScreenshot)
-      ? `<img src="${activePin.proofScreenshot}" class="tg-pinned-thumb" alt="Proof" oncontextmenu="return false;" draggable="false">`
+      ? activePin.proofScreenshot
       : '');
+  const thumbHtml = thumbUrl
+    ? `<img src="${thumbUrl}" class="tg-pinned-thumb" alt="Pinned" oncontextmenu="return false;" draggable="false">`
+    : '';
 
   const cycleBtnHtml = totalPins > 1
     ? `<button type="button" class="tg-pinned-right-btn" id="tgCyclePinBtn" title="Next pinned message"><i class="fas fa-thumbtack"></i></button>`
@@ -5614,8 +5610,6 @@ async function submitRegistrationForm(e, formMsgId) {
       lastActive: firebase.database.ServerValue.TIMESTAMP
     });
 
-    // Only the FIRST Investment Order is created automatically with the Default QR code;
-    // subsequent orders will have QR/UPI set per order by Admin.
     const now = Date.now();
     await messagesRef.push({
       sender: 'admin',
@@ -5878,7 +5872,6 @@ function renderDedicatedPaymentFormBubble(message) {
   const statusBadgeClass = getOrderStatusBadgeClass(orderStatusText);
   const statusDesc = (message.statusDescription || '').trim();
 
-  // 30-Minute Countdown Banner HTML
   let countdownHtml = '';
   if (isProofSubmitted) {
     countdownHtml = `
@@ -6603,7 +6596,6 @@ function loadMessages() {
         needsUpdate = true;
       }
 
-      // When Admin sends a dedicated_payment_form for an investment_request, automatically mark that investment_request as Accepted✓
       if (message.type === 'dedicated_payment_form' && !message.isFirstOrder && message.orderNumber !== 1) {
         const linkedReq = messages.find(
           r => r && r.type === 'investment_request' && (
@@ -6616,7 +6608,6 @@ function loadMessages() {
           updates[`${linkedReq.id}/status`] = 'Accepted✓';
           needsUpdate = true;
         }
-        // Record exact timestamp when QR/UPI was assigned so 30-min countdown starts accurately
         const hasQrOrUpi = !!getEffectiveQrCodeUrl(message.qrCodeUrl, false) || !!(message.adminUpiId || message.paymentUpiId || '').trim();
         if (hasQrOrUpi && !message.qrAssignedAt) {
           updates[`${message.id}/qrAssignedAt`] = message.timestamp || Date.now();
